@@ -72,3 +72,25 @@ test('static files are served and traversal is blocked', async () => {
   const traversal = await fetch(`http://127.0.0.1:${port}/../server/brain.mjs`);
   assert.notEqual(traversal.status, 200);
 });
+
+test('every response carries a request id', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/api/health`);
+  const id = res.headers.get('x-request-id');
+  assert.ok(id && id.length >= 8);
+});
+
+test('metrics report chat counters and latency after a real turn', async () => {
+  await fetch(`http://127.0.0.1:${port}/api/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ message: 'berapa biaya agen AI' }),
+  }).then((res) => res.text());
+
+  const res = await fetch(`http://127.0.0.1:${port}/api/metrics`);
+  const body = await res.json();
+  assert.ok(body.counters['http.requests'] > 0);
+  assert.ok(body.counters['chat.requests'] >= 1);
+  assert.ok(body.latency.count >= 1);
+  assert.ok(body.latency.p95 > 0);
+  assert.equal(body.chunks > 20, true);
+});

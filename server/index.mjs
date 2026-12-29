@@ -2,8 +2,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 import { buildIndex } from './retrieval.mjs';
 import { createBrain } from './brain.mjs';
+import { Metrics } from './metrics.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
@@ -36,7 +38,7 @@ const brain = createBrain({
   index,
   log: (line) => console.log(line),
 });
-
+const metrics = new Metrics();
 const buckets = new Map();
 
 function rateLimit(ip) {
@@ -81,6 +83,7 @@ function readBody(req, limit = 32 * 1024) {
 async function handleChat(req, res) {
   const ip = req.socket.remoteAddress ?? 'unknown';
   if (!rateLimit(ip)) {
+    metrics.inc('chat.rate_limited');
     sendJson(res, 429, { error: 'Terlalu banyak permintaan. Coba lagi sebentar.' });
     return;
   }
@@ -123,13 +126,28 @@ async function handleChat(req, res) {
   req.on('close', () => controller.abort());
 
   const started = Date.now();
+  let provider = 'local';
+  let events = 0;
+  metrics.inc('chat.requests');
   try {
     for await (const event of brain.stream({ query: message, history, visitor, signal: controller.signal })) {
       if (res.writableEnded) break;
+      events += 1;
+      if (event.type === 'meta' && event.provider === 'guard') {
+        provider = 'guard';
+        metrics.inc('chat.guard');
+      }
+      if (event.type === 'grounding' && event.ok === false) metrics.inc('chat.regrounded');
+      if (event.type === 'delta' && event.provider) provider = event.provider;
       res.write(`data: ${JSON.stringify(event)}\n\n`);
     }
-    res.write(`data: ${JSON.stringify({ type: 'stats', ms: Date.now() - started })}\n\n`);
+    const ms = Date.now() - started;
+    metrics.observe(ms);
+    metrics.inc(`chat.provider.${provider}`);
+    console.log(`[chat] ${res.getHeader('x-request-id') ?? '-'} ${ms}ms provider=${provider} events=${events}`);
+    res.write(`data: ${JSON.stringify({ type: 'stats', ms })}\n\n`);
   } catch (error) {
+    metrics.inc('chat.errors');
     console.error('[chat]', error);
     res.write(`data: ${JSON.stringify({ type: 'error', message: 'Server gagal menjawab.' })}\n\n`);
   }
@@ -163,8 +181,15 @@ function serveStatic(req, res, urlPath) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+  const requestId = crypto.randomUUID();
+  res.setHeader('x-request-id', requestId);
+  metrics.inc('http.requests');
 
   if (req.method === 'POST' && url.pathname === '/api/chat') return handleChat(req, res);
+
+  if (req.method === 'GET' && url.pathname === '/api/metrics') {
+    return sendJson(res, 200, { ...metrics.snapshot(), chunks: index.size, providers: brain.providers });
+  }
 
   if (url.pathname === '/api/health') {
     return sendJson(res, 200, {
