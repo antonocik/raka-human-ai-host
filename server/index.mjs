@@ -67,7 +67,8 @@ const SECURITY_HEADERS = (nonce) => ({
     "style-src 'self'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    // GLTFLoader reads embedded textures through fetch(blob:), so connect-src must allow it.
+    "connect-src 'self' blob:",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -213,7 +214,8 @@ function serveStatic(req, res, urlPath, nonce) {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
-    const immutable = target.startsWith('/vendor/') || target.startsWith('/models/');
+    // Models change without a new URL, so they must revalidate; vendor/ is pinned and safe to keep.
+    const immutable = target.startsWith('/vendor/');
     // The HTML carries a per-request nonce, so it must never be reused from a 304.
     const etag = ext === '.html' ? null : etagFor(stat);
     const cacheControl = ext === '.html' ? 'no-store' : immutable ? 'public, max-age=31536000, immutable' : 'no-cache';

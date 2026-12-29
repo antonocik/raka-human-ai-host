@@ -70,6 +70,10 @@ GitHub Pages serves `dist/` from `https://antonocik.github.io/raka-human-ai-host
 - `tokenize()` normalises (suffix + Indonesian prefix) **before** the stopword filter, so "timnya" and "menghubungi" land on "tim" and "hubungi". Reversing that order silently breaks contact/team questions.
 - `MAX_AIM` in `character.js` caps how far a limb may rotate from its rest direction. The Ready Player Me outfit collapses into a flat sheet past ~105°, so keep the clamp when authoring gestures.
 - The avatar's jacket geometry has a flap that reads oddly between the legs. It is baked into `public/models/raka.glb` (not a rig bug); hiding it would require editing the mesh.
+- **The avatar's moustache is hidden in `config.character.hide`.** `hide: ['Wolf3D_Beard']` removes the facial hair without touching the GLB; add node names there before editing meshes by hand.
+- **The avatar's hair colour lives inside the hat texture.** Hair is not its own mesh — it ships in the `Wolf3D_Headwear` asset, so the hat and hair share one node and one base-colour texture (`headwear-cowboy-05-D`). The committed model has those pixels remapped to dark brown; the hat itself is untouched.
+- **`connect-src` must allow `blob:`.** GLTFLoader pulls embedded textures through `fetch(blob:)`; without it the avatar still loads but every material renders as untextured white clay, which is what the site looked like before the header was fixed.
+- **`/models/` is not immutable-cached.** The model changes without a new URL, so the server sends `no-cache` and the worker precaches with `cache: 'reload'`. If a model edit still does not show up, bump `?v=` in `config.character.model`, `index.html`, and `PRECACHE` together.
 
 ## Testing notes
 

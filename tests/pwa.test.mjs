@@ -21,7 +21,7 @@ test('every precached file exists, so install never 404s', () => {
   const paths = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
   assert.ok(paths.length > 20);
   for (const entry of paths) {
-    const file = entry === './' ? 'index.html' : entry.replace(/^\.\//, '');
+    const file = entry === './' ? 'index.html' : entry.replace(/^\.\//, '').replace(/\?.*$/, '');
     assert.ok(fs.existsSync(path.join(root, file)), `${entry} tidak ada di public/`);
   }
 });

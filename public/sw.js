@@ -1,6 +1,7 @@
 // Replaced with the commit SHA at build time so every deploy gets a fresh cache.
 const VERSION = '__BUILD__';
-const CACHE = `raka-shell-${VERSION.startsWith('__') ? 'dev' : VERSION}`;
+// Dev builds have no build id, so the tag is bumped by hand whenever the shell changes.
+const CACHE = `raka-shell-${VERSION.startsWith('__') ? 'dev2' : VERSION}`;
 const PRECACHE = [
   './',
   './index.html',
@@ -26,7 +27,7 @@ const PRECACHE = [
   './js/core/brain-core.mjs',
   './js/core/retrieval-core.mjs',
   './data/knowledge.json',
-  './models/raka.glb',
+  './models/raka.glb?v=2',
   './vendor/three/build/three.module.js',
   './vendor/three/examples/jsm/environments/RoomEnvironment.js',
   './vendor/three/examples/jsm/loaders/GLTFLoader.js',
@@ -36,8 +37,11 @@ const PRECACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) =>
-      // One missing file must not block the whole install.
-      Promise.allSettled(PRECACHE.map((path) => cache.add(path))),
+      // One missing file must not block the whole install, and `reload` keeps a stale
+      // HTTP-cached model from being copied into the new cache.
+      Promise.allSettled(
+        PRECACHE.map((path) => cache.add(new Request(new URL(path, self.location.href), { cache: 'reload' }))),
+      ),
     ).then(() => self.skipWaiting()),
   );
 });
