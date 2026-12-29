@@ -14,6 +14,7 @@ export class Agent {
     this.busy = false;
     this.controller = null;
     this.speechChain = Promise.resolve();
+    this.speechGen = 0;
     this.lang = 'id';
 
     this.voice.onBoundary = (chunk, charIndex) => this.character.syncToChar(charIndex);
@@ -22,16 +23,24 @@ export class Agent {
   cancel() {
     this.controller?.abort();
     this.controller = null;
+    this.stopSpeech();
+    this.busy = false;
+  }
+
+  /** Speech is queued; a generation token keeps a cancelled turn from talking over a new one. */
+  stopSpeech() {
+    this.speechGen += 1;
     this.voice.cancel();
     this.character.stopSpeaking();
     this.speechChain = Promise.resolve();
-    this.busy = false;
   }
 
   enqueueSpeech(sentence) {
     const clean = sentence.replace(/\[\[[^\]]*\]\]/g, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
+    const gen = this.speechGen;
     this.speechChain = this.speechChain.then(async () => {
+      if (gen !== this.speechGen) return;
       this.character.speak(clean, { rate: 1.02 });
       await this.voice.speak(clean);
       this.character.stopSpeaking();
@@ -79,10 +88,11 @@ export class Agent {
 
     this.controller = new AbortController();
 
-    const handleText = (chunk) => {
+    const handleText = (chunk, append = true) => {
       if (!chunk) return;
       full += chunk;
-      bubble.append(chunk);
+      if (append) bubble.append(chunk);
+      else bubble.replace(chunk);
       spoken += chunk;
       let match;
       SENTENCE_END.lastIndex = 0;
@@ -139,6 +149,21 @@ export class Agent {
             const { text: piece, directives } = parser.push(event.value);
             for (const directive of directives) this.applyDirective(directive);
             handleText(piece);
+            continue;
+          }
+          if (event.type === 'grounding') {
+            bubble.setGrounded(event.ok);
+            continue;
+          }
+          if (event.type === 'replace') {
+            this.stopSpeech();
+            parser.reset();
+            full = '';
+            spoken = '';
+            if (event.provider) provider = event.provider;
+            const { text: piece, directives } = parser.push(event.value);
+            for (const directive of directives) this.applyDirective(directive);
+            handleText(piece, false);
             continue;
           }
           if (event.type === 'error') throw new Error(event.message);

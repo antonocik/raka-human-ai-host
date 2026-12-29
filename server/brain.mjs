@@ -103,6 +103,38 @@ export function createDirectiveSanitizer() {
   };
 }
 
+function contextNumbers(chunks) {
+  const set = new Set();
+  for (const chunk of chunks) {
+    for (const raw of chunk.text.match(/\d+(?:[.,]\d+)*/g) ?? []) set.add(raw.replace(/[.,]/g, ''));
+  }
+  return set;
+}
+
+/**
+ * A model may only quote figures that exist in the retrieved context. Anything else is a
+ * hallucinated price, date or count, and the caller must replace the answer.
+ */
+export function verifyGrounding(text, chunks) {
+  const plain = sanitizeDirectives(text);
+  const allowed = contextNumbers(chunks);
+  const unsupported = [];
+  for (const raw of plain.match(/\d+(?:[.,]\d+)*/g) ?? []) {
+    const digits = raw.replace(/[.,]/g, '');
+    if (digits.length < 2) continue;
+    if (!allowed.has(digits)) unsupported.push(raw);
+  }
+  return { ok: unsupported.length === 0, unsupported: [...new Set(unsupported)] };
+}
+
+/** Index just past the first sentence boundary, or 0 when no sentence is complete yet. */
+function sentenceCut(text) {
+  const match = /[.!?…](?:["'”’)\]]*)\s/.exec(text);
+  if (match) return match.index + match[0].length;
+  if (/[.!?…]["'”’)\]]*$/.test(text)) return text.length;
+  return 0;
+}
+
 export function buildPrompt({ chunks, visitor, lang }) {
   const context = chunks
     .map((c) => `### ${c.title} (section id: ${c.section})\n${c.text}`)
@@ -461,16 +493,43 @@ export function createBrain({ index, log = () => {} }) {
           if (name === 'gemini') stream = geminiStream({ apiKey: geminiKey, model: geminiModel, messages, signal: controller.signal });
           if (name === 'ollama') stream = ollamaStream({ url: ollamaUrl, model: ollamaModel, messages, signal: controller.signal });
           const sanitizer = createDirectiveSanitizer();
+          let pending = '';
+          let blocked = null;
+          const flushSentence = function* (sentence) {
+            const check = verifyGrounding(sentence, chunks);
+            if (!check.ok) {
+              blocked = check;
+              return;
+            }
+            if (sentence.trim()) {
+              emitted = true;
+              yield { type: 'delta', value: sentence, provider: name };
+            }
+          };
           for await (const delta of stream) {
-            const clean = sanitizer.push(delta);
-            if (!clean.trim()) continue;
-            emitted = true;
-            yield { type: 'delta', value: clean, provider: name };
+            pending += sanitizer.push(delta);
+            for (;;) {
+              const cut = sentenceCut(pending);
+              if (!cut) break;
+              const sentence = pending.slice(0, cut);
+              pending = pending.slice(cut);
+              yield* flushSentence(sentence);
+              if (blocked) break;
+            }
+            if (blocked) break;
           }
-          const tail = sanitizer.flush();
-          if (tail.trim()) {
+          if (!blocked) {
+            pending += sanitizer.flush();
+            if (pending.trim()) yield* flushSentence(pending);
+          }
+          if (blocked) {
+            const answer = localAnswer({ query, searchQuery: resolved.query, index, visitor, lang });
+            log(`[brain] ${name} ungrounded: ${blocked.unsupported.join(', ')}`);
             emitted = true;
-            yield { type: 'delta', value: tail, provider: name };
+            yield { type: 'grounding', ok: false, unsupported: blocked.unsupported, provider: name };
+            yield { type: 'replace', value: answer, provider: 'local' };
+            yield { type: 'done' };
+            return;
           }
           if (emitted) {
             yield { type: 'done' };

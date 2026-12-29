@@ -90,6 +90,18 @@ export class ChatUI {
         textEl.textContent = buffer;
         this.scrollLog();
       },
+      replace: (chunk) => {
+        if (typing) {
+          typing.remove();
+          typing = null;
+        }
+        buffer = chunk;
+        textEl.textContent = buffer;
+        this.scrollLog();
+      },
+      setGrounded: (ok) => {
+        bubble.dataset.grounded = String(Boolean(ok));
+      },
       setStats: ({ ms, ttft, provider }) => {
         const bits = [];
         if (ttft) bits.push(`${ttft} ms ke kata pertama`);
