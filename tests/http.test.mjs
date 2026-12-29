@@ -123,3 +123,57 @@ test('each page load gets its own nonce', async () => {
   assert.ok(na && nb);
   assert.notEqual(na, nb);
 });
+
+test('static assets answer conditional requests with 304', async () => {
+  const first = await fetch(`http://127.0.0.1:${port}/css/app.css`);
+  assert.equal(first.status, 200);
+  const etag = first.headers.get('etag');
+  assert.ok(etag);
+  await first.text();
+
+  const second = await fetch(`http://127.0.0.1:${port}/css/app.css`, { headers: { 'if-none-match': etag } });
+  assert.equal(second.status, 304);
+  assert.equal(await second.text(), '');
+});
+
+test('the HTML page is never cached with a stale nonce', async () => {
+  const first = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('cache-control'), 'no-store');
+  const etag = first.headers.get('etag');
+  assert.equal(etag, null);
+  await first.text();
+
+  const second = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(second.status, 200);
+  const body = await second.text();
+  assert.match(body, /nonce="[^"]+"/);
+});
+
+test('HEAD returns headers without a body', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD' });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'model/gltf-binary');
+  assert.ok(Number(res.headers.get('content-length')) > 1000);
+  assert.equal((await res.arrayBuffer()).byteLength, 0);
+});
+
+test('compressible text is gzipped when the client asks for it', async () => {
+  const { request } = await import('node:http');
+  const { raw, headers } = await new Promise((resolve, reject) => {
+    const req = request(
+      { host: '127.0.0.1', port, path: '/css/app.css', headers: { 'accept-encoding': 'gzip' } },
+      (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => resolve({ raw: Buffer.concat(chunks), headers: res.headers }));
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
+  assert.equal(headers['content-encoding'], 'gzip');
+  assert.match(headers.vary ?? '', /accept-encoding/);
+  assert.equal(raw[0], 0x1f);
+  assert.equal(raw[1], 0x8b);
+});

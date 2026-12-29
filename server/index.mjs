@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { pipeline, Readable } from 'node:stream';
 import { buildIndex } from './retrieval.mjs';
 import { createBrain } from './brain.mjs';
 import { Metrics } from './metrics.mjs';
@@ -176,6 +178,25 @@ async function handleChat(req, res) {
   res.end();
 }
 
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.md', '.txt']);
+
+function etagFor(stat) {
+  return `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+}
+
+function pickEncoding(req, ext, size) {
+  if (size < 1024 || !COMPRESSIBLE.has(ext)) return null;
+  const accept = String(req.headers['accept-encoding'] ?? '');
+  if (/\bbr\b/.test(accept)) return 'br';
+  if (/\bgzip\b/.test(accept)) return 'gzip';
+  return null;
+}
+
+function compressStream(encoding) {
+  if (encoding === 'br') return zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } });
+  return zlib.createGzip({ level: 6 });
+}
+
 function serveStatic(req, res, urlPath, nonce) {
   const clean = decodeURIComponent(urlPath.split('?')[0]);
   const target = clean === '/' ? '/index.html' : clean;
@@ -191,6 +212,26 @@ function serveStatic(req, res, urlPath, nonce) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const immutable = target.startsWith('/vendor/') || target.startsWith('/models/');
+    // The HTML carries a per-request nonce, so it must never be reused from a 304.
+    const etag = ext === '.html' ? null : etagFor(stat);
+    const cacheControl = ext === '.html' ? 'no-store' : immutable ? 'public, max-age=31536000, immutable' : 'no-cache';
+    const conditional = String(req.headers['if-none-match'] ?? '')
+      .split(',')
+      .map((value) => value.trim());
+    if (etag && conditional.includes(etag)) {
+      res.writeHead(304, { etag, 'cache-control': cacheControl, vary: 'accept-encoding' });
+      res.end();
+      return;
+    }
+    const encoding = pickEncoding(req, ext, stat.size);
+    const headers = {
+      'content-type': MIME[ext] ?? 'application/octet-stream',
+      'cache-control': cacheControl,
+      vary: 'accept-encoding',
+    };
+    if (etag) headers.etag = etag;
+    if (encoding) headers['content-encoding'] = encoding;
+
     if (ext === '.html') {
       // The import map is an inline script, so the page needs a fresh nonce each time.
       fs.readFile(filePath, (readErr, buffer) => {
@@ -199,26 +240,35 @@ function serveStatic(req, res, urlPath, nonce) {
           return;
         }
         const body = Buffer.from(buffer.toString('utf8').replaceAll('__CSP_NONCE__', nonce));
-        res.writeHead(200, {
-          'content-type': MIME['.html'],
-          'content-length': body.length,
-          'cache-control': 'no-store',
-        });
-        res.end(req.method === 'HEAD' ? undefined : body);
+        sendBody(req, res, headers, body, encoding);
       });
       return;
     }
-    res.writeHead(200, {
-      'content-type': MIME[ext] ?? 'application/octet-stream',
-      'content-length': stat.size,
-      'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
-    });
+
+    if (!encoding) headers['content-length'] = stat.size;
+    res.writeHead(200, headers);
     if (req.method === 'HEAD') {
       res.end();
       return;
     }
-    fs.createReadStream(filePath).pipe(res);
+    const file = fs.createReadStream(filePath);
+    if (encoding) pipeline(file, compressStream(encoding), res, () => {});
+    else file.pipe(res);
   });
+}
+
+function sendBody(req, res, headers, body, encoding) {
+  if (!encoding) {
+    res.writeHead(200, { ...headers, 'content-length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
+  }
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  pipeline(Readable.from(body), compressStream(encoding), res, () => {});
 }
 
 const server = http.createServer((req, res) => {
