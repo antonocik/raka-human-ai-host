@@ -5,6 +5,9 @@ import { Voice, Listener } from './voice.js';
 import { Memory } from './memory.js';
 import { ChatUI } from './ui.js';
 import { Agent } from './agent.js';
+import { createTransports } from './transport.js';
+import { loadKnowledge } from './kb.js';
+import { createLocalBrain } from './local-brain.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,7 +168,19 @@ async function boot() {
     setProgress(1, 'mode tanpa 3D');
   }
 
-  agent = new Agent({ character: character ?? new NullCharacter(), voice, memory, ui, actions, config });
+  let localBrain = null;
+  const transports = createTransports({
+    mode: config.transport ?? 'auto',
+    local: {
+      name: 'browser',
+      async *stream(args) {
+        localBrain ??= createLocalBrain({ index: await loadKnowledge() });
+        yield* localBrain.stream(args);
+      },
+    },
+  });
+
+  agent = new Agent({ character: character ?? new NullCharacter(), voice, memory, ui, actions, config, transports });
 
   hideLoader();
   ui.setBusy(false);
