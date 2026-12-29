@@ -1,0 +1,186 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const STOPWORDS = new Set(`a an the of to in on at for with and or but is are was were be been am
+i you he she it we they me my your our their this that these those from by as not no do does did
+can could should would will just about into over under than then there here what which who whom
+how why when where if so such very much many more most some any all
+ada adalah akan atau juga karena bisa cara dalam dan dari dengan di itu ini jika juga kami kita
+kamu anda saya aku dia mereka nya yang untuk pada tidak bukan sudah telah belum masih saja lebih
+sangat para serta oleh sebagai tanpa antara atas bawah lagi hanya perlu ingin mau harus dapat
+seperti kalau apakah bagaimana kenapa siapa kapan dimana berapa halo hai terima kasih
+`.split(/\s+/).filter(Boolean));
+
+const SUFFIXES = ['nya', 'kah', 'lah', 'pun', 'ku', 'mu'];
+// Indonesian attaches verbs with a prefix, so the same idea shows up as "hubungi" in a
+// document and "menghubungi" in a question. Stripping a known prefix (never below three
+// letters) keeps both forms in the same bucket without a real stemmer.
+const PREFIXES = ['menge', 'meng', 'meny', 'men', 'mem', 'me', 'ber', 'ter', 'per'];
+
+function stripPrefix(w) {
+  for (const prefix of PREFIXES) {
+    if (w.startsWith(prefix) && w.length - prefix.length >= 4) return w.slice(prefix.length);
+  }
+  return w;
+}
+
+function normalize(word) {
+  let w = word.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const suffix of SUFFIXES) {
+    if (w.length - suffix.length >= 3 && w.endsWith(suffix)) {
+      w = w.slice(0, -suffix.length);
+      break;
+    }
+  }
+  return stripPrefix(w);
+}
+
+export function tokenize(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1)
+    .map(normalize)
+    .filter((w) => w.length > 1 && !STOPWORDS.has(w));
+}
+
+function parseFrontMatter(raw) {
+  const match = /^---\n([\s\S]*?)\n---\n?/.exec(raw);
+  if (!match) return { meta: {}, body: raw };
+  const meta = {};
+  for (const line of match[1].split('\n')) {
+    const at = line.indexOf(':');
+    if (at < 0) continue;
+    meta[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+  }
+  return { meta, body: raw.slice(match[0].length) };
+}
+
+function splitSections(body) {
+  const lines = body.split('\n');
+  const sections = [];
+  let current = { heading: '', lines: [] };
+  for (const line of lines) {
+    const h = /^##\s+(.*)$/.exec(line);
+    if (h) {
+      if (current.lines.join('').trim()) sections.push(current);
+      current = { heading: h[1].trim(), lines: [] };
+    } else if (!/^#\s+/.test(line)) {
+      current.lines.push(line);
+    }
+  }
+  if (current.lines.join('').trim()) sections.push(current);
+  return sections.map((s) => ({ ...s, text: s.lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() }));
+}
+
+export function buildIndex(dir) {
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort();
+  const chunks = [];
+  for (const file of files) {
+    const raw = fs.readFileSync(path.join(dir, file), 'utf8');
+    const { meta, body } = parseFrontMatter(raw);
+    const docTitle = (/^#\s+(.*)$/m.exec(body)?.[1] ?? meta.title ?? file).trim();
+    const tags = (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+    const sections = splitSections(body);
+    sections.forEach((section, i) => {
+      const title = section.heading || docTitle;
+      const text = section.text;
+      if (!text) return;
+      const tokens = tokenize(`${title} ${title} ${text} ${tags.join(' ')} ${meta.section ?? ''}`);
+      chunks.push({
+        id: `${meta.id ?? file}-${i}`,
+        docId: meta.id ?? file,
+        section: meta.section ?? meta.id ?? 'hero',
+        docTitle,
+        title,
+        text,
+        tags,
+        tokens,
+        length: tokens.length,
+      });
+    });
+  }
+  const df = new Map();
+  for (const chunk of chunks) {
+    for (const term of new Set(chunk.tokens)) df.set(term, (df.get(term) ?? 0) + 1);
+  }
+  const avgLength = chunks.reduce((sum, c) => sum + c.length, 0) / Math.max(chunks.length, 1);
+  return { chunks, df, avgLength, size: chunks.length };
+}
+
+const K1 = 1.35;
+const B = 0.72;
+
+// A query that names a section should prefer that section's chunks, even when a short
+// chunk elsewhere happens to repeat one of the words.
+const SECTION_SYNONYMS = {
+  hero: ['studio', 'tentang', 'profil', 'siapa', 'about', 'company'],
+  layanan: ['layanan', 'jasa', 'service', 'services', 'bantuan', 'kerjakan', 'menawarkan', 'offer'],
+  karya: ['karya', 'portofolio', 'proyek', 'studi', 'kasus', 'work', 'portfolio', 'project', 'project'],
+  proses: ['proses', 'tahapan', 'alur', 'timeline', 'process', 'how'],
+  harga: ['harga', 'biaya', 'tarif', 'budget', 'price', 'pricing', 'cost'],
+  tim: ['tim', 'orang', 'team', 'people', 'founder'],
+  faq: ['faq', 'garansi', 'revisi', 'syarat'],
+  kontak: ['kontak', 'hubungi', 'contact', 'email', 'telepon', 'alamat', 'lokasi'],
+};
+
+export function search(index, query, limit = 5) {
+  const terms = tokenize(query);
+  if (!terms.length) return [];
+  const N = index.chunks.length;
+  const scored = index.chunks.map((chunk) => {
+    const tf = new Map();
+    for (const t of chunk.tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
+    let score = 0;
+    const matched = [];
+    for (const term of new Set(terms)) {
+      const f = tf.get(term) ?? 0;
+      if (!f) continue;
+      const idf = Math.log(1 + (N - (index.df.get(term) ?? 0) + 0.5) / ((index.df.get(term) ?? 0) + 0.5));
+      score += idf * ((f * (K1 + 1)) / (f + K1 * (1 - B + (B * chunk.length) / index.avgLength)));
+      matched.push(term);
+    }
+    const coverage = matched.length / new Set(terms).size;
+    const synonyms = SECTION_SYNONYMS[chunk.section] ?? [];
+    const sectionHit = [...new Set(terms)].some((t) => synonyms.includes(t));
+    return {
+      ...chunk,
+      score: score * (0.55 + 0.45 * coverage) * (sectionHit ? 1.75 : 1),
+      coverage,
+      matched,
+      sectionHit,
+    };
+  });
+  return scored
+    .filter((c) => c.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+export function relevantSentences(chunk, query, max = 3) {
+  const terms = new Set(tokenize(query));
+  const sentences = chunk.text
+    .replace(/\n+/g, ' ')
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 20);
+  const ranked = sentences.map((sentence, i) => {
+    const tokens = tokenize(sentence);
+    const hits = tokens.filter((t) => terms.has(t)).length;
+    return { sentence, i, score: hits / Math.sqrt(tokens.length || 1) };
+  });
+  const picked = ranked
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, max)
+    .sort((a, b) => a.i - b.i)
+    .map((s) => s.sentence);
+  return picked.length ? picked : [chunk.text.split(/(?<=[.!?])\s+/)[0]];
+}
+
+export function contextBlock(results) {
+  return results
+    .map((r) => `### ${r.title} (bagian: ${r.section})\n${r.text}`)
+    .join('\n\n');
+}

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sagara Studio — studio desain produk & AI, dengan pemandu 3D</title>
+<meta name="description" content="Sagara Studio merancang antarmuka, aplikasi, dan agen AI. Ditemani Raka, pemandu 3D yang bisa diajak bicara, bergerak, dan menjawab dari fakta studio.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/models/raka.glb" as="fetch" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/app.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#hero">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3.5 0 3.5-3 7-3s3.5 3 7 3 3.5-3 6-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2 20c3.5 0 3.5-3 7-3s3.5 3 7 3 3.5-3 6-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
+    <span>Sagara<em>Studio</em></span>
+  </a>
+  <nav class="topbar__nav" aria-label="Navigasi utama">
+    <a href="#layanan">Layanan</a>
+    <a href="#karya">Karya</a>
+    <a href="#proses">Proses</a>
+    <a href="#harga">Harga</a>
+    <a href="#tim">Tim</a>
+  </nav>
+  <a class="btn btn--ghost" href="#kontak">Mulai proyek</a>
+</header>
+
+<main id="main">
+
+  <section id="hero" class="section section--hero">
+    <p class="eyebrow"><span class="eyebrow__dot"></span>Jakarta · sejak 2019</p>
+    <h1 class="display">Studio yang membuat <em>produk</em> terasa hidup.</h1>
+    <p class="lede">Kami merancang antarmuka, aplikasi, dan agen AI untuk perusahaan yang tidak mau produknya biasa saja. Dua belas orang, satu obsesi: menghapus satu langkah dari setiap alur.</p>
+    <div class="hero__actions">
+      <button class="btn btn--primary" data-focus-chat>Bicara dengan Raka</button>
+      <a class="btn btn--ghost" href="#karya">Lihat karya</a>
+    </div>
+    <dl class="hero__stats">
+      <div><dt>40+</dt><dd>produk diluncurkan</dd></div>
+      <div><dt>94%</dt><dd>klien kembali</dd></div>
+      <div><dt>12</dt><dd>orang, tanpa perantara</dd></div>
+    </dl>
+    <p class="hero__hint">Raka, pemandu di sebelah kanan, menjawab dari fakta studio ini — bukan mengarang.</p>
+  </section>
+
+  <section id="layanan" class="section">
+    <div class="section__head">
+      <span class="section__index">01</span>
+      <h2 class="display display--sm">Yang kami kerjakan</h2>
+      <p class="section__note">Empat cara masuk. Semuanya berakhir dengan kode yang jalan, bukan slide.</p>
+    </div>
+    <div class="grid grid--4">
+      <article class="tile">
+        <h3>Desain produk</h3>
+        <p>Riset pengguna, arsitektur informasi, prototipe interaktif, dan design system. 4–8 minggu.</p>
+        <button class="tile__ask" data-ask="Ceritakan soal layanan desain produk">Tanya Raka</button>
+      </article>
+      <article class="tile">
+        <h3>Rekayasa front-end</h3>
+        <p>React, Next.js, Svelte, atau vanilla kalau memang lebih baik. Aksesibilitas dan performa termasuk.</p>
+        <button class="tile__ask" data-ask="Bagaimana cara kalian mengerjakan front-end?">Tanya Raka</button>
+      </article>
+      <article class="tile">
+        <h3>Agen AI</h3>
+        <p>Asisten di dalam produk, pencarian yang paham konteks, agen suara, karakter 3D. Dengan evaluasi, bukan demo.</p>
+        <button class="tile__ask" data-ask="Apa saja yang bisa dilakukan agen AI kalian?">Tanya Raka</button>
+      </article>
+      <article class="tile">
+        <h3>Audit &amp; perbaikan</h3>
+        <p>Dua minggu, satu laporan, satu rencana perbaikan yang bisa langsung dieksekusi tim Anda.</p>
+        <button class="tile__ask" data-ask="Bagaimana audit produk bekerja?">Tanya Raka</button>
+      </article>
+    </div>
+  </section>
+
+  <section id="karya" class="section">
+    <div class="section__head">
+      <span class="section__index">02</span>
+      <h2 class="display display--sm">Karya pilihan</h2>
+      <p class="section__note">Lima dari empat puluh. Yang kami banggakan bukan tampilannya, tapi apa yang berubah setelah dirilis.</p>
+    </div>
+    <ul class="works">
+      <li class="work" data-card="segara" data-ask="Ceritakan proyek Segara">
+        <span class="work__num">01</span>
+        <div>
+          <h3>Segara <span>Aplikasi nelayan</span></h3>
+          <p>Cuaca laut dan harga ikan untuk 8.000 nelayan. Bisa dipakai satu tangan, di atas perahu.</p>
+        </div>
+        <span class="work__metric">−38% waktu unggah</span>
+      </li>
+      <li class="work" data-card="bumi" data-ask="Ceritakan proyek Bumi">
+        <span class="work__num">02</span>
+        <div>
+          <h3>Bumi <span>Dasbor karbon</span></h3>
+          <p>Setiap angka emisi bisa diklik sampai ke sumbernya. Dipakai 14 pabrik, dipuji auditor.</p>
+        </div>
+        <span class="work__metric">14 pabrik</span>
+      </li>
+      <li class="work" data-card="loka" data-ask="Ceritakan proyek Loka">
+        <span class="work__num">03</span>
+        <div>
+          <h3>Loka <span>Agen suara klinik</span></h3>
+          <p>Menjawab telepon, memeriksa jadwal, memesan slot. Menangani 71% panggilan tanpa operator.</p>
+        </div>
+        <span class="work__metric">71% selesai sendiri</span>
+      </li>
+      <li class="work" data-card="raka" data-ask="Bagaimana Raka dibuat?">
+        <span class="work__num">04</span>
+        <div>
+          <h3>Raka <span>Pemandu 3D</span></h3>
+          <p>Karakter yang Anda ajak bicara sekarang. Wajah, suara, dan gerak tubuh, tanpa biaya per menit.</p>
+        </div>
+        <span class="work__metric">$0 / menit</span>
+      </li>
+      <li class="work" data-card="nusa" data-ask="Ceritakan proyek Nusa">
+        <span class="work__num">05</span>
+        <div>
+          <h3>Nusa <span>Koperasi desa</span></h3>
+          <p>Simpan pinjam untuk 60 koperasi. Bekerja tanpa sinyal, menyinkron saat jaringan kembali.</p>
+        </div>
+        <span class="work__metric">60 koperasi</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="proses" class="section">
+    <div class="section__head">
+      <span class="section__index">03</span>
+      <h2 class="display display--sm">Cara kami bekerja</h2>
+      <p class="section__note">Empat langkah. Setiap Jumat ada sesuatu yang bisa diklik.</p>
+    </div>
+    <ol class="steps">
+      <li><span>01</span><h3>Percakapan awal</h3><p>Satu jam, gratis. Kami mendengar masalahnya dulu, bukan langsung menawarkan solusi.</p></li>
+      <li><span>02</span><h3>Sprint temuan</h3><p>1–2 minggu riset dan audit. Anda keluar dengan keputusan, bukan tumpukan slide.</p></li>
+      <li><span>03</span><h3>Bangun dan uji</h3><p>Siklus dua minggu, demo tiap Jumat, uji dengan pengguna sungguhan.</p></li>
+      <li><span>04</span><h3>Serah terima</h3><p>Kode, design system, dokumentasi, dan rekaman sesi. 30 hari pendampingan gratis.</p></li>
+    </ol>
+  </section>
+
+  <section id="harga" class="section">
+    <div class="section__head">
+      <span class="section__index">04</span>
+      <h2 class="display display--sm">Harga</h2>
+      <p class="section__note">Dalam rupiah, belum termasuk PPN 11%. Anda membayar hasil, bukan kehadiran.</p>
+    </div>
+    <div class="grid grid--3">
+      <article class="price">
+        <h3>Sprint temuan</h3>
+        <p class="price__amount">Rp 45 jt</p>
+        <p class="price__meta">1–2 minggu</p>
+        <ul><li>Riset pengguna</li><li>Audit produk</li><li>Arah produk</li></ul>
+      </article>
+      <article class="price price--featured">
+        <h3>Proyek produk</h3>
+        <p class="price__amount">dari Rp 180 jt</p>
+        <p class="price__meta">6–10 minggu</p>
+        <ul><li>Desainer + insinyur + peneliti</li><li>Demo tiap Jumat</li><li>Serah terima penuh</li></ul>
+      </article>
+      <article class="price">
+        <h3>Agen AI</h3>
+        <p class="price__amount">dari Rp 240 jt</p>
+        <p class="price__meta">8–12 minggu</p>
+        <ul><li>Evaluasi &amp; guardrail</li><li>3 bulan pendampingan</li><li>Biaya model &lt; Rp 2 jt/bln</li></ul>
+      </article>
+    </div>
+    <p class="section__foot">Butuh kapasitas berkelanjutan? Retainer Rp 60 juta per bulan, minimum tiga bulan. <button class="linkish" data-ask="Bagaimana skema retainer kalian?">Tanya Raka soal retainer</button>.</p>
+  </section>
+
+  <section id="tim" class="section">
+    <div class="section__head">
+      <span class="section__index">05</span>
+      <h2 class="display display--sm">Tim</h2>
+      <p class="section__note">Kecil dengan sengaja. Anda bekerja dengan orang yang menulis kodenya.</p>
+    </div>
+    <div class="grid grid--4">
+      <article class="person"><h3>Anindya Prasetya</h3><p class="person__role">Pendiri, desain produk</p><p>Sebelumnya memimpin desain di e-commerce terbesar Indonesia.</p></article>
+      <article class="person"><h3>Baskara Widodo</h3><p class="person__role">Insinyur utama</p><p>15 tahun front-end, dari bank sampai satelit. Obsesif soal aksesibilitas.</p></article>
+      <article class="person"><h3>Citra Halim</h3><p class="person__role">Peneliti</p><p>Antropolog. Sudah mewawancarai 900 orang di 14 kota.</p></article>
+      <article class="person"><h3>Damar Suryo</h3><p class="person__role">Spesialis AI</p><p>Membangun evaluasi model bahasa sebelum itu populer. Menjaga agen tidak berbohong.</p></article>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="section__head">
+      <span class="section__index">06</span>
+      <h2 class="display display--sm">Sering ditanya</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Bisa kerja jarak jauh?</summary><p>Bisa. Sekitar separuh klien kami di luar Jakarta. Kami bekerja dengan jam WIB dan menyediakan dua jam tumpang tindih.</p></details>
+      <details><summary>Berapa kali revisi?</summary><p>Tidak dibatasi jumlahnya. Batasnya waktu sprint, bukan jumlah revisi.</p></details>
+      <details><summary>Apakah kode jadi milik kami?</summary><p>Ya, setelah pembayaran terakhir. Kami hanya minta izin menampilkannya di portofolio, dan itu bisa ditolak.</p></details>
+      <details><summary>Bahasa apa saja?</summary><p>Indonesia dan Inggris untuk semua layanan. Untuk agen suara: Jawa, Sunda, dan Bali.</p></details>
+    </div>
+  </section>
+
+  <section id="kontak" class="section section--contact">
+    <span class="section__index">07</span>
+    <h2 class="display display--sm">Ada yang ingin dibangun?</h2>
+    <p class="lede">Satu slot tersedia untuk proyek yang mulai bulan depan. Ceritakan masalahnya, kami jawab dalam satu hari kerja.</p>
+    <div class="contact__grid">
+      <a href="mailto:halo@sagara.studio">halo@sagara.studio</a>
+      <a href="tel:+6281234567890">+62 812 3456 7890</a>
+      <span>Jalan Kemang Raya 12, Jakarta Selatan</span>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 Sagara Studio. Karakter Raka: <a href="https://readyplayer.me" rel="noopener" target="_blank">Ready Player Me</a> · render three.js · lip-sync dan gerak tubuh ditulis sendiri.</p>
+    <p class="footer__meta">Situs ini tidak memakai cookie. Obrolan diproses di server sendiri, tanpa penyimpanan permanen.</p>
+  </footer>
+
+</main>
+
+<div id="stage-wrap" aria-hidden="true">
+  <canvas id="stage"></canvas>
+  <div class="stage__glow"></div>
+  <div id="card-layer" class="card-layer"></div>
+</div>
+
+<div id="bubble" class="bubble" role="status" aria-live="polite"></div>
+
+<aside class="chat" id="chat" aria-label="Obrolan dengan Raka">
+  <header class="chat__head">
+    <div class="chat__who">
+      <span class="chat__pulse" aria-hidden="true"></span>
+      <div>
+        <strong>Raka</strong>
+        <span id="chat-status">pemandu · siap</span>
+      </div>
+    </div>
+    <div class="chat__tools">
+      <button id="btn-voice" class="tool" type="button" aria-pressed="true">Suara: nyala</button>
+      <button id="btn-collapse" class="tool tool--icon" type="button" aria-label="Perkecil obrolan">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h10M3 10h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+
+  <div class="chips" id="chips"></div>
+
+  <form class="chat__form" id="chat-form" autocomplete="off">
+    <input id="chat-input" type="text" name="message" placeholder="Tanya apa saja soal studio ini…" aria-label="Pesan untuk Raka" maxlength="500">
+    <button id="btn-mic" class="tool tool--icon" type="button" aria-label="Bicara">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a2 2 0 0 1 2 2V8a2 2 0 1 1-4 0V4.5a2 2 0 0 1 2-2Z" fill="currentColor"/><path d="M4 7.5a4 4 0 0 0 8 0M8 11.5V14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-send" class="btn btn--primary btn--sm" type="submit">Kirim</button>
+  </form>
+  <p class="chat__note">Raka menjawab dari halaman ini. Kalau tidak tahu, ia bilang tidak tahu.</p>
+</aside>
+
+<div class="loader" id="loader">
+  <div class="loader__inner">
+    <span class="loader__mark">S</span>
+    <p class="loader__title">Membangunkan Raka</p>
+    <div class="loader__bar"><span id="loader-bar"></span></div>
+    <p class="loader__meta" id="loader-meta">memuat karakter 3D…</p>
+  </div>
+</div>
+
+<noscript><p class="noscript">Aktifkan JavaScript untuk melihat Raka dan mengobrol. Surel: halo@sagara.studio</p></noscript>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

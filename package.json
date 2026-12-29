@@ -1,0 +1,17 @@
+{
+  "name": "raka-human-ai-host",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Raka — a human 3D AI host for any website. Real lip-sync, grounded answers, actions on the page, visitor memory. three.js, zero dependencies, zero build step.",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["3d", "ai-agent", "threejs", "lip-sync", "rag", "voice", "webgl"],
+  "license": "MIT"
+}

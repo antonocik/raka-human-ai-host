@@ -1,0 +1,157 @@
+# Raka — pemandu 3D untuk Sagara Studio
+
+Situs agen AI 3D dengan karakter manusia: Raka berdiri di halaman, bicara, berkedip, mengikuti kursor, dan menjawab pertanyaan dari basis pengetahuan studio — dengan sumber yang bisa diklik.
+
+![Pratinjau](docs/preview.png)
+
+Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://github.com/antonocik/ronie-3d-ai-website-agent), dengan karakter manusia alih-alih robot, lip-sync yang benar-benar tersinkron, dan otak yang mengambil jawaban dari dokumen studio alih-alih mengarang.
+
+---
+
+## Apa yang bisa dilakukan Raka
+
+| Kemampuan | Cara kerjanya |
+| --- | --- |
+| **Bicara dengan lip-sync** | Fonem kasar diturunkan dari teks (vokal, plosif, jeda tanda baca) menjadi timeline; `mouthOpen` di-drive pegas kritis. Saat suara aktif, timeline di-anchor ulang ke `onboundary` per kata. |
+| **Mengikuti kursor** | Leher, kepala, dan tulang mata di-aim ke titik 3D hasil unproject kursor, dengan batas sudut supaya tidak pernah "keluar" dari tubuh. |
+| **Menjawab dari dokumen** | Retrieval BM25 (k1 1.35, b 0.72) + boost sinonim per seksi. Jawaban hanya dari potongan yang cocok, dan selalu menyertakan sumber. |
+| **Mengaku tidak tahu** | Jika skor teratas di bawah ambang, Raka menolak menjawab dan menawarkan kanal kontak. Tidak ada angka karangan. |
+| **Menunjuk halaman** | Direktif `[[action:highlight:harga]]` menggulir dan menyorot seksi yang relevan. `[[action:card:segara]]` memunculkan kartu proyek. |
+| **Emosi** | `[[emote:warm]]` menggerakkan morph senyum, kelopak mata, dan pose bahu. |
+| **Ingat pengunjung** | Nama, bahasa, dan topik disimpan di `localStorage`, dipakai untuk sapaan kedua. |
+| **Bisa diganti otaknya** | Tanpa API key → otak lokal deterministik. Dengan key → OpenAI/Anthropic/DeepSeek, dengan grounding yang sama. |
+
+## Yang lebih baik dibanding versi Ronie
+
+| Aspek | Ronie (referensi) | Raka |
+| --- | --- | --- |
+| Karakter | Robot primitif dari geometri | Model manusia (Ready Player Me) dengan 2 morph target, 63 tulang, aksesori |
+| Lip-sync | Skala Y acak saat audio diputar | Timeline fonem + pegas kritis + sinkronisasi `onboundary`; teruji unit |
+| Pengetahuan | Satu system prompt panjang | 38 chunk bertanda seksi, BM25, boost seksi, ekstraksi kalimat |
+| Sumber jawaban | Tidak ada | Chip sumber yang bisa diklik ke seksi asal |
+| Ketidakpastian | Mengarang | Ambang skor → penolakan eksplisit |
+| Bahasa | Inggris | Indonesia + Inggris, terdeteksi otomatis dan diingat |
+| Aksi | Teks saja | Highlight seksi, kartu proyek, mailto, buka karya |
+| Tata letak | Kanvas penuh | Komposisi dua kolom yang sadar-sadar ruang chat, plus tata letak ponsel |
+| Pengujian | Tidak ada | 31 tes (`node --test`), tanpa dependensi |
+
+## Menjalankan
+
+```bash
+npm start          # http://localhost:12000
+npm test           # 31 tes
+```
+
+Butuh Node 20+. Tidak ada dependensi runtime; three.js di-vendor di `public/vendor/three/`.
+
+### Memakai model bahasa sungguhan
+
+```bash
+# salah satu dari ini
+LLM_PROVIDER=openai    OPENAI_API_KEY=sk-...      npm start
+LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-...   npm start
+LLM_PROVIDER=deepseek  DEEPSEEK_API_KEY=sk-...    npm start
+```
+
+Tanpa key, server otomatis jatuh ke `local`: jawaban dirakit dari kalimat yang paling relevan di dokumen. Semua jalur memakai retrieval dan guardrail yang sama.
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `PORT` | `12000` | Port HTTP |
+| `LLM_PROVIDER` | `local` | `local`, `openai`, `anthropic`, `deepseek` |
+| `LLM_MODEL` | per provider | Timpa nama model |
+| `RATE_LIMIT` | `20` | Pesan per IP per menit |
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[ui.js<br/>panel chat] --> AG[agent.js<br/>orkestrasi]
+    AG --> DIR[directives.js<br/>parser streaming]
+    DIR --> CH[character.js<br/>rig + emosi]
+    DIR --> ACT[actions<br/>highlight / kartu]
+    AG --> VO[voice.js<br/>TTS + STT]
+    VO --> CH
+    LS[lipsync.js] --> CH
+    MEM[memory.js<br/>localStorage] --> AG
+  end
+
+  AG -- POST /api/chat --> SRV[index.mjs]
+  SRV --> BR[brain.mjs<br/>persona + guardrail]
+  BR --> RT[retrieval.mjs<br/>BM25 + sinonim seksi]
+  RT --> KB[(content/*.md<br/>38 chunk)]
+  BR -.->|opsional| LLM[OpenAI / Anthropic / DeepSeek]
+  SRV -- SSE --> AG
+```
+
+### Struktur berkas
+
+```
+content/             dokumen pengetahuan (front-matter + markdown)
+server/
+  index.mjs          HTTP, SSE, static, rate limit, keamanan path
+  brain.mjs          persona, guardrail, retrieval→jawaban, direktif
+  retrieval.mjs      indeks BM25, tokenizer, sinonim seksi
+public/
+  index.html         markup halaman
+  css/app.css        sistem desain (gelap, aksen amber)
+  js/
+    config.js        semua angka yang bisa diubah
+    stage.js         renderer, kamera, cahaya, loop
+    character.js     pemuatan GLB, rig, animasi prosedural, lip-sync
+    lipsync.js       timeline fonem + pemain pegas
+    voice.js         TTS/STT + deteksi dukungan
+    directives.js    parser `[[...]]` yang tahan chunk terpotong
+    agent.js         kirim pesan, konsumsi SSE, jalankan aksi
+    ui.js            panel chat, sumber, status
+    memory.js        nama, bahasa, topik
+    projects.js      kartu proyek
+    main.js          perakitan
+tests/               31 tes node:test
+```
+
+## Cara lip-sync bekerja
+
+1. `buildTimeline(teks)` memecah teks per kata, memperkirakan bukaan dari vokal (`a` 0.95, `i` 0.72, `u` 0.6, `m` 0.02), menyisipkan glottal untuk plosif, dan jeda untuk `,` `.` `?`.
+2. `LipSync.update(dt)` mencari segmen pada waktu sekarang, mengalikan bukaan dengan kurva `sin` supaya mulut menutup di akhir suku kata, lalu menjalankan pegas kritis (k 320, ζ 0.85).
+3. `Character` menulis nilai itu ke `mouthOpen` di kelima mesh yang punya morph (head, teeth, beard, mata), dan menambah sedikit `mouthSmile` saat emote hangat.
+4. Kalau TTS tersedia, `SpeechSynthesisUtterance.onboundary` memanggil `syncToChar(index)`, sehingga mulut mengikuti kata yang benar-benar diucapkan mesin suara.
+
+`?debug=1` menampilkan HUD: jumlah tulang, morph yang ditemukan, bukaan mulut, dan puncaknya.
+
+## Basis pengetahuan
+
+Setiap berkas di `content/` diawali front-matter:
+
+```markdown
+---
+id: harga
+title: Harga dan paket
+section: harga
+tags: harga, biaya, tarif, paket
+---
+```
+
+`section` menentukan boost sinonim (`"berapa biayanya"` → seksi `harga`), `tags` menambah bobot, dan `title` dipakai sebagai judul sumber. Menambah berkas baru cukup: server membangun ulang indeks saat start.
+
+## Protokol direktif
+
+Model (atau otak lokal) menulis direktif di dalam teks jawaban:
+
+```
+[[emote:warm]] [[gesture:wave]] [[action:highlight:layanan]] Halo! ...
+```
+
+Parser menahannya sampai tag tertutup, jadi tidak pernah bocor ke layar walaupun tag terpotong antar-chunk SSE. Nilai di luar kosakata dibuang di server (`sanitizeDirectives`).
+
+## Keamanan
+
+- Guardrail menolak upaya prompt injection sebelum menyentuh model.
+- Jawaban di bawah ambang skor ditolak, bukan dikarang.
+- Rate limit per IP, body maksimum 8 KB, path traversal ditolak.
+- Tidak ada API key di klien; kunci hanya di server.
+
+## Lisensi dan kredit
+
+Kode: MIT. Model 3D: Ready Player Me (lisensi RPM). three.js: MIT.
