@@ -1,6 +1,6 @@
 import { buildChunks, indexChunks } from './core/retrieval-core.mjs';
 
-export const KNOWLEDGE_URL = new URL('../../data/knowledge.json', import.meta.url);
+export const KNOWLEDGE_URL = new URL('../data/knowledge.json', import.meta.url);
 
 export function indexFromBundle(bundle) {
   if (!bundle?.docs?.length) throw new Error('Bundel pengetahuan kosong.');

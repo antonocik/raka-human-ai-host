@@ -264,7 +264,7 @@ async function boot() {
 
   // Pages is https, and the service worker is what makes a second visit instant.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url)).catch((error) => {
+    navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch((error) => {
       console.warn('[sw] gagal mendaftar', error);
     });
   }

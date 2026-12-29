@@ -35,7 +35,7 @@ export async function* readSse(body) {
   }
 }
 
-export function serverTransport({ url = new URL('../../api/chat', import.meta.url), fetchImpl = fetch } = {}) {
+export function serverTransport({ url = new URL('../api/chat', import.meta.url), fetchImpl = fetch } = {}) {
   return {
     name: 'server',
     async *stream({ query, history, visitor, signal }) {
@@ -54,7 +54,7 @@ export function serverTransport({ url = new URL('../../api/chat', import.meta.ur
   };
 }
 
-export async function probeServer({ url = new URL('../../api/health', import.meta.url), fetchImpl = fetch, timeoutMs = 1500 } = {}) {
+export async function probeServer({ url = new URL('../api/health', import.meta.url), fetchImpl = fetch, timeoutMs = 1500 } = {}) {
   try {
     const response = await fetchImpl(url, {
       signal: AbortSignal.timeout(timeoutMs),

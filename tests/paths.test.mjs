@@ -36,3 +36,19 @@ test('the stylesheet does not reference root absolute files', () => {
   const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
   assert.doesNotMatch(css, /url\((['"]?)\/(css|js|models|vendor|data)\//);
 });
+
+test('module-relative URLs stay inside the deploy directory', () => {
+  const base = 'https://antonocik.github.io/raka-human-ai-host/';
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(full) : entry.name.endsWith('.js') ? [full] : [];
+  });
+  for (const file of walk(path.join(root, 'js'))) {
+    const source = fs.readFileSync(file, 'utf8');
+    // Two levels up from /<repo>/js/ leaves the repo and breaks on Pages.
+    for (const match of source.matchAll(/new URL\('([^']+)',\s*import\.meta\.url\)/g)) {
+      const resolved = new URL(match[1], base + path.relative(root, file));
+      assert.ok(resolved.href.startsWith(base), `${path.relative(root, file)}: ${match[1]} -> ${resolved.href}`);
+    }
+  }
+});

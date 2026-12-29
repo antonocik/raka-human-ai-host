@@ -149,6 +149,7 @@ export class Agent {
       }
       bubble.append(` Maaf, saya belum bisa menjawab sekarang. Coba lagi, atau surel ${this.config.brand.email}.`);
       bubble.error(error.message);
+      if (new URLSearchParams(location.search).has('debug')) bubble.append(` [debug: ${error.message}]`);
     }
 
     this.ui.endAssistantMessage(bubble, { sources });
