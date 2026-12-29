@@ -20,6 +20,10 @@ Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://gith
 | **Emosi** | `[[emote:warm]]` menggerakkan morph senyum, kelopak mata, dan pose bahu. |
 | **Ingat pengunjung** | Nama, bahasa, dan topik disimpan di `localStorage`, dipakai untuk sapaan kedua. |
 | **Bisa diganti otaknya** | Tanpa API key → otak lokal deterministik. Dengan key → OpenAI/Anthropic/DeepSeek, dengan grounding yang sama. |
+| **Lanjutan percakapan** | Pertanyaan pendek seperti "kalau yang agen AI?" memakai pertanyaan sebelumnya untuk pencarian, tanpa mengubah kata-kata pengunjung. |
+| **Anti angka karangan** | Setiap angka di jawaban model dicocokkan dengan konteks. Kalau tidak ada, jawaban diganti versi lokal yang grounded. |
+| **Bisa dioperasikan** | `/api/metrics` berisi hitungan permintaan, guard, fallback, dan latensi p50/p95. Setiap respons punya `X-Request-Id`. |
+| **Aksesibel** | Tautan lewati-konten, region live terpisah, status `aria-busy`, dan mode gerak minim. |
 
 ## Yang lebih baik dibanding versi Ronie
 
@@ -32,14 +36,14 @@ Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://gith
 | Ketidakpastian | Mengarang | Ambang skor → penolakan eksplisit |
 | Bahasa | Inggris | Indonesia + Inggris, terdeteksi otomatis dan diingat |
 | Aksi | Teks saja | Highlight seksi, kartu proyek, mailto, buka karya |
-| Tata letak | Kanvas penuh | Komposisi dua kolom yang sadar-sadar ruang chat, plus tata letak ponsel |
-| Pengujian | Tidak ada | 31 tes (`node --test`), tanpa dependensi |
+| Tata letak | Kanvas penuh | Komposisi dua kolom yang sadar ruang chat, plus tata letak ponsel |
+| Pengujian | Tidak ada | 67 tes (`node --test`), tanpa dependensi |
 
 ## Menjalankan
 
 ```bash
 npm start          # http://localhost:12000
-npm test           # 31 tes
+npm test           # 67 tes
 ```
 
 Butuh Node 20+. Tidak ada dependensi runtime; three.js di-vendor di `public/vendor/three/`.
@@ -47,20 +51,28 @@ Butuh Node 20+. Tidak ada dependensi runtime; three.js di-vendor di `public/vend
 ### Memakai model bahasa sungguhan
 
 ```bash
-# salah satu dari ini
-LLM_PROVIDER=openai    OPENAI_API_KEY=sk-...      npm start
-LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-...   npm start
-LLM_PROVIDER=deepseek  DEEPSEEK_API_KEY=sk-...    npm start
+# endpoint bergaya OpenAI (OpenAI, DeepSeek, Groq, Ollama-compatible proxy)
+LLM_PROVIDER=openai LLM_API_KEY=sk-... LLM_BASE_URL=https://api.openai.com/v1 npm start
+# Gemini
+LLM_PROVIDER=gemini GEMINI_API_KEY=... npm start
+# Ollama di mesin sendiri
+LLM_PROVIDER=ollama OLLAMA_URL=http://127.0.0.1:11434 OLLAMA_MODEL=llama3.1 npm start
 ```
 
-Tanpa key, server otomatis jatuh ke `local`: jawaban dirakit dari kalimat yang paling relevan di dokumen. Semua jalur memakai retrieval dan guardrail yang sama.
+Tanpa key, server otomatis jatuh ke `local`: jawaban dirakit dari kalimat yang paling relevan di dokumen. Semua jalur memakai retrieval, guardrail, dan verifikasi angka yang sama.
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
 | `PORT` | `12000` | Port HTTP |
-| `LLM_PROVIDER` | `local` | `local`, `openai`, `anthropic`, `deepseek` |
-| `LLM_MODEL` | per provider | Timpa nama model |
-| `RATE_LIMIT` | `20` | Pesan per IP per menit |
+| `LLM_PROVIDER` | `auto` | `auto`, `local`, `openai`, `gemini`, `ollama` |
+| `LLM_API_KEY` | — | Kunci untuk endpoint bergaya OpenAI |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint chat completions |
+| `LLM_MODEL` | `gpt-4o-mini` | Nama model untuk endpoint itu |
+| `GEMINI_API_KEY` | — | Kunci Google AI Studio |
+| `GEMINI_MODEL` | `gemini-2.0-flash` | Nama model Gemini |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Alamat Ollama |
+| `OLLAMA_MODEL` | `llama3.1` | Nama model Ollama |
+| `RATE_LIMIT` | `20` | Pesan per IP per menit (nilai di `server/index.mjs`) |
 
 ## Arsitektur
 
@@ -80,7 +92,7 @@ flowchart LR
   AG -- POST /api/chat --> SRV[index.mjs]
   SRV --> BR[brain.mjs<br/>persona + guardrail]
   BR --> RT[retrieval.mjs<br/>BM25 + sinonim seksi]
-  RT --> KB[(content/*.md<br/>38 chunk)]
+  RT --> KB[(content/*.md<br/>44 chunk)]
   BR -.->|opsional| LLM[OpenAI / Anthropic / DeepSeek]
   SRV -- SSE --> AG
 ```
@@ -90,9 +102,10 @@ flowchart LR
 ```
 content/             dokumen pengetahuan (front-matter + markdown)
 server/
-  index.mjs          HTTP, SSE, static, rate limit, keamanan path
-  brain.mjs          persona, guardrail, retrieval→jawaban, direktif
-  retrieval.mjs      indeks BM25, tokenizer, sinonim seksi
+  index.mjs          HTTP, SSE, static, rate limit, CSP, kompresi, metrik
+  brain.mjs          persona, guardrail, retrieval→jawaban, direktif, verifikasi
+  retrieval.mjs      indeks BM25, tokenizer, sinonim seksi, validasi konten
+  metrics.mjs        penghitung permintaan dan jendela latensi
 public/
   index.html         markup halaman
   css/app.css        sistem desain (gelap, aksen amber)
@@ -107,8 +120,10 @@ public/
     ui.js            panel chat, sumber, status
     memory.js        nama, bahasa, topik
     projects.js      kartu proyek
+    segmenter.js     pemecah kalimat untuk TTS (desimal, surel, singkatan)
+    preferences.js   deteksi gerak minim + teks pengumuman
     main.js          perakitan
-tests/               31 tes node:test
+tests/               67 tes node:test
 ```
 
 ## Cara lip-sync bekerja
@@ -145,12 +160,35 @@ Model (atau otak lokal) menulis direktif di dalam teks jawaban:
 
 Parser menahannya sampai tag tertutup, jadi tidak pernah bocor ke layar walaupun tag terpotong antar-chunk SSE. Nilai di luar kosakata dibuang di server (`sanitizeDirectives`).
 
+## API
+
+| Rute | Isi |
+| --- | --- |
+| `POST /api/chat` | SSE: `meta` → `delta`* → `stats` → `done`. Bisa juga mengirim `replace` kalau jawaban model tidak grounded. |
+| `GET /api/health` | Jumlah chunk, sebaran seksi, masalah front-matter, dan rantai provider. |
+| `GET /api/metrics` | Hitungan permintaan, guard, fallback grounding, serta latensi p50/p95. |
+
 ## Keamanan
 
 - Guardrail menolak upaya prompt injection sebelum menyentuh model.
 - Jawaban di bawah ambang skor ditolak, bukan dikarang.
-- Rate limit per IP, body maksimum 8 KB, path traversal ditolak.
+- Angka yang tidak ada di konteks menggagalkan jawaban model dan diganti jawaban lokal.
+- Rate limit per IP, body maksimum 32 KB, path traversal ditolak.
+- CSP dengan nonce per permintaan (import map inline), `frame-ancestors 'none'`, `nosniff`, dan `permissions-policy` yang hanya mengizinkan mikrofon.
 - Tidak ada API key di klien; kunci hanya di server.
+
+## Sepuluh tahap pengembangan
+
+1. **Retrieval** — bonus frasa dan skor keyakinan 0..1.
+2. **Direktif streaming** — kosakata di luar rig disaring di server, tahan chunk terpotong.
+3. **Konteks lanjutan** — pertanyaan pendek mewarisi topik sebelumnya untuk pencarian.
+4. **Verifikasi grounding** — angka karangan menggagalkan jawaban dan diganti versi lokal.
+5. **Integritas konten** — front-matter, seksi, dan id divalidasi; dua dokumen baru.
+6. **Pemecah kalimat** — TTS tidak lagi terpotong di `Rp 1.5`, surel, atau `Jl.`
+7. **Aksesibilitas** — lewati-konten, region live, focus ring, gerak minim.
+8. **Observabilitas** — metrik, request id, log per percakapan.
+9. **Header keamanan** — CSP nonce, referrer, permissions, COOP.
+10. **Pengiriman** — ETag/304, gzip/brotli, HEAD yang benar.
 
 ## Lisensi dan kredit
 

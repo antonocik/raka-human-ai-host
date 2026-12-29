@@ -1,6 +1,5 @@
 import { DirectiveParser } from './directives.js';
-
-const SENTENCE_END = /[.!?…](?:["'”’)\]]*)(?=\s|$)/g;
+import { SentenceSplitter } from './segmenter.js';
 
 export class Agent {
   constructor({ character, voice, memory, ui, actions, config }) {
@@ -14,6 +13,7 @@ export class Agent {
     this.busy = false;
     this.controller = null;
     this.speechChain = Promise.resolve();
+    this.speechGen = 0;
     this.lang = 'id';
 
     this.voice.onBoundary = (chunk, charIndex) => this.character.syncToChar(charIndex);
@@ -22,16 +22,24 @@ export class Agent {
   cancel() {
     this.controller?.abort();
     this.controller = null;
+    this.stopSpeech();
+    this.busy = false;
+  }
+
+  /** Speech is queued; a generation token keeps a cancelled turn from talking over a new one. */
+  stopSpeech() {
+    this.speechGen += 1;
     this.voice.cancel();
     this.character.stopSpeaking();
     this.speechChain = Promise.resolve();
-    this.busy = false;
   }
 
   enqueueSpeech(sentence) {
     const clean = sentence.replace(/\[\[[^\]]*\]\]/g, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
+    const gen = this.speechGen;
     this.speechChain = this.speechChain.then(async () => {
+      if (gen !== this.speechGen) return;
       this.character.speak(clean, { rate: 1.02 });
       await this.voice.speak(clean);
       this.character.stopSpeaking();
@@ -70,7 +78,6 @@ export class Agent {
     this.history.push({ role: 'user', content: question });
 
     const parser = new DirectiveParser();
-    let spoken = '';
     let full = '';
     let sources = [];
     let provider = '';
@@ -79,20 +86,13 @@ export class Agent {
 
     this.controller = new AbortController();
 
-    const handleText = (chunk) => {
+    const splitter = new SentenceSplitter();
+    const handleText = (chunk, append = true) => {
       if (!chunk) return;
       full += chunk;
-      bubble.append(chunk);
-      spoken += chunk;
-      let match;
-      SENTENCE_END.lastIndex = 0;
-      let cut = -1;
-      while ((match = SENTENCE_END.exec(spoken)) !== null) cut = match.index + match[0].length;
-      if (cut > 0) {
-        const sentence = spoken.slice(0, cut);
-        spoken = spoken.slice(cut);
-        this.enqueueSpeech(sentence);
-      }
+      if (append) bubble.append(chunk);
+      else bubble.replace(chunk);
+      for (const sentence of splitter.push(chunk)) this.enqueueSpeech(sentence);
     };
 
     try {
@@ -141,6 +141,21 @@ export class Agent {
             handleText(piece);
             continue;
           }
+          if (event.type === 'grounding') {
+            bubble.setGrounded(event.ok);
+            continue;
+          }
+          if (event.type === 'replace') {
+            this.stopSpeech();
+            parser.reset();
+            splitter.reset();
+            full = '';
+            if (event.provider) provider = event.provider;
+            const { text: piece, directives } = parser.push(event.value);
+            for (const directive of directives) this.applyDirective(directive);
+            handleText(piece, false);
+            continue;
+          }
           if (event.type === 'error') throw new Error(event.message);
           if (event.type === 'stats') {
             bubble.setStats({ ms: event.ms, ttft: Math.round(firstTokenAt - startedAt), provider });
@@ -151,7 +166,7 @@ export class Agent {
       const tail = parser.flush();
       for (const directive of tail.directives) this.applyDirective(directive);
       handleText(tail.text);
-      if (spoken.trim()) this.enqueueSpeech(spoken);
+      for (const sentence of splitter.flush()) this.enqueueSpeech(sentence);
     } catch (error) {
       if (error.name === 'AbortError') {
         this.ui.endAssistantMessage(bubble, { aborted: true });

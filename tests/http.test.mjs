@@ -32,6 +32,8 @@ test('health reports the knowledge size and provider chain', async () => {
   assert.equal(body.ok, true);
   assert.ok(body.chunks > 20);
   assert.ok(body.providers.includes('local'));
+  assert.deepEqual(body.contentIssues, []);
+  assert.ok(body.sections.harga > 0);
 });
 
 test('chat streams server-sent events', async () => {
@@ -69,4 +71,109 @@ test('static files are served and traversal is blocked', async () => {
 
   const traversal = await fetch(`http://127.0.0.1:${port}/../server/brain.mjs`);
   assert.notEqual(traversal.status, 200);
+});
+
+test('every response carries a request id', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/api/health`);
+  const id = res.headers.get('x-request-id');
+  assert.ok(id && id.length >= 8);
+});
+
+test('metrics report chat counters and latency after a real turn', async () => {
+  await fetch(`http://127.0.0.1:${port}/api/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ message: 'berapa biaya agen AI' }),
+  }).then((res) => res.text());
+
+  const res = await fetch(`http://127.0.0.1:${port}/api/metrics`);
+  const body = await res.json();
+  assert.ok(body.counters['http.requests'] > 0);
+  assert.ok(body.counters['chat.requests'] >= 1);
+  assert.ok(body.latency.count >= 1);
+  assert.ok(body.latency.p95 > 0);
+  assert.equal(body.chunks > 20, true);
+});
+
+test('security headers come with a fresh nonce for the import map', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/`);
+  const csp = res.headers.get('content-security-policy');
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /nonce-[A-Za-z0-9+/=]+/);
+  assert.doesNotMatch(csp, /unsafe-inline/);
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.match(res.headers.get('permissions-policy'), /microphone=\(self\)/);
+
+  const body = await res.text();
+  assert.doesNotMatch(body, /__CSP_NONCE__/);
+  const nonce = /nonce="([^"]+)"/.exec(body)?.[1];
+  assert.ok(nonce);
+  assert.match(csp, new RegExp(`nonce-${nonce.replace(/[+/=]/g, (c) => `\\${c}`)}`));
+});
+
+test('each page load gets its own nonce', async () => {
+  const [a, b] = await Promise.all([
+    fetch(`http://127.0.0.1:${port}/`).then((r) => r.text()),
+    fetch(`http://127.0.0.1:${port}/`).then((r) => r.text()),
+  ]);
+  const na = /nonce="([^"]+)"/.exec(a)?.[1];
+  const nb = /nonce="([^"]+)"/.exec(b)?.[1];
+  assert.ok(na && nb);
+  assert.notEqual(na, nb);
+});
+
+test('static assets answer conditional requests with 304', async () => {
+  const first = await fetch(`http://127.0.0.1:${port}/css/app.css`);
+  assert.equal(first.status, 200);
+  const etag = first.headers.get('etag');
+  assert.ok(etag);
+  await first.text();
+
+  const second = await fetch(`http://127.0.0.1:${port}/css/app.css`, { headers: { 'if-none-match': etag } });
+  assert.equal(second.status, 304);
+  assert.equal(await second.text(), '');
+});
+
+test('the HTML page is never cached with a stale nonce', async () => {
+  const first = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('cache-control'), 'no-store');
+  const etag = first.headers.get('etag');
+  assert.equal(etag, null);
+  await first.text();
+
+  const second = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(second.status, 200);
+  const body = await second.text();
+  assert.match(body, /nonce="[^"]+"/);
+});
+
+test('HEAD returns headers without a body', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD' });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'model/gltf-binary');
+  assert.ok(Number(res.headers.get('content-length')) > 1000);
+  assert.equal((await res.arrayBuffer()).byteLength, 0);
+});
+
+test('compressible text is gzipped when the client asks for it', async () => {
+  const { request } = await import('node:http');
+  const { raw, headers } = await new Promise((resolve, reject) => {
+    const req = request(
+      { host: '127.0.0.1', port, path: '/css/app.css', headers: { 'accept-encoding': 'gzip' } },
+      (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => resolve({ raw: Buffer.concat(chunks), headers: res.headers }));
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
+  assert.equal(headers['content-encoding'], 'gzip');
+  assert.match(headers.vary ?? '', /accept-encoding/);
+  assert.equal(raw[0], 0x1f);
+  assert.equal(raw[1], 0x8b);
 });

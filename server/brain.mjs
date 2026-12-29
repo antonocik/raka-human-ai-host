@@ -25,16 +25,114 @@ export function detectLang(text) {
   return en > id ? 'en' : 'id';
 }
 
+const FOLLOW_UP = /^(kalau|kalo|dan|terus|lalu|yang|itu|tadi|nya|juga|sama|then|and|what about|how about|the)\b/i;
+
+/**
+ * Follow-ups like "kalau yang agen AI?" carry no retrieval signal on their own. When the
+ * question is short or starts with an anaphor, the previous question is prepended for
+ * scoring only; the model still receives the visitor's exact words.
+ */
+export function resolveQuery(query, history = []) {
+  const terms = tokenize(query);
+  if (!terms.length) return { query, carried: false };
+  const followUp = FOLLOW_UP.test(query.trim()) || terms.length <= 2;
+  if (!followUp) return { query, carried: false };
+  const previous = [...history]
+    .reverse()
+    .find((m) => m.role !== 'assistant' && typeof m.content === 'string' && m.content.trim() && m.content.trim() !== query.trim());
+  if (!previous) return { query, carried: false };
+  return { query: `${previous.content.trim()} ${query}`, carried: true };
+}
+
+export function normalizeDirective(kind, value) {
+  const k = String(kind).toLowerCase().trim();
+  const v = String(value).toLowerCase().trim();
+  if (k === 'emote') return EMOTES.includes(v) ? `[[emote:${v}]]` : '';
+  if (k === 'gesture') return GESTURES.includes(v) ? `[[gesture:${v}]]` : '';
+  if (k === 'action') return /^[a-z0-9:._/-]{1,80}$/.test(v) ? `[[action:${v}]]` : '';
+  return '';
+}
+
 export function sanitizeDirectives(text) {
   return text
-    .replace(/\[\[\s*(emote|gesture|action)\s*:\s*([^\]|]*?)\s*\]\]/gi, (whole, kind, value) => {
-      const v = String(value).toLowerCase().trim();
-      if (kind.toLowerCase() === 'emote') return EMOTES.includes(v) ? `[[emote:${v}]]` : '';
-      if (kind.toLowerCase() === 'gesture') return GESTURES.includes(v) ? `[[gesture:${v}]]` : '';
-      return /^[a-z0-9:._/-]{1,80}$/.test(v) ? `[[action:${v}]]` : '';
-    })
+    .replace(/\[\[\s*(emote|gesture|action)\s*:\s*([^\]|]*?)\s*\]\]/gi, (whole, kind, value) => normalizeDirective(kind, value))
     .replace(/\[\[[^\]]*$/g, '')
     .replace(/\s{2,}/g, ' ');
+}
+
+/**
+ * Streaming sanitizer. Models write directives inline with prose, and a chunk can end
+ * mid-tag, so text is held until the tag closes. Unknown vocabulary is dropped here
+ * instead of reaching the browser, which is the only place that guarantees it.
+ */
+export function createDirectiveSanitizer() {
+  let buffer = '';
+
+  const drain = (final) => {
+    let out = '';
+    for (;;) {
+      const start = buffer.indexOf('[[');
+      if (start === -1) {
+        const trailing = !final && buffer.endsWith('[') ? 1 : 0;
+        out += buffer.slice(0, buffer.length - trailing);
+        buffer = buffer.slice(buffer.length - trailing);
+        break;
+      }
+      out += buffer.slice(0, start);
+      const end = buffer.indexOf(']]', start);
+      if (end === -1) {
+        buffer = final ? '' : buffer.slice(start);
+        break;
+      }
+      const raw = buffer.slice(start + 2, end);
+      buffer = buffer.slice(end + 2);
+      const at = raw.indexOf(':');
+      if (at > 0) out += normalizeDirective(raw.slice(0, at), raw.slice(at + 1));
+    }
+    return out;
+  };
+
+  return {
+    push(chunk) {
+      buffer += chunk;
+      return drain(false);
+    },
+    flush() {
+      return drain(true);
+    },
+  };
+}
+
+function contextNumbers(chunks) {
+  const set = new Set();
+  for (const chunk of chunks) {
+    for (const raw of chunk.text.match(/\d+(?:[.,]\d+)*/g) ?? []) set.add(raw.replace(/[.,]/g, ''));
+  }
+  return set;
+}
+
+/**
+ * A model may only quote figures that exist in the retrieved context. Anything else is a
+ * hallucinated price, date or count, and the caller must replace the answer.
+ */
+export function verifyGrounding(text, chunks) {
+  const plain = sanitizeDirectives(text);
+  const allowed = contextNumbers(chunks);
+  const unsupported = [];
+  for (const raw of plain.match(/\d+(?:[.,]\d+)*/g) ?? []) {
+    const digits = raw.replace(/[.,]/g, '');
+    if (digits.length < 2) continue;
+    if (!allowed.has(digits)) unsupported.push(raw);
+  }
+  return { ok: unsupported.length === 0, unsupported: [...new Set(unsupported)] };
+}
+
+/** Index just past the first sentence boundary, or 0 when no sentence is complete yet. */
+function sentenceCut(text) {
+  const match = /[.!?…](?:["'”’)\]]*)\s/.exec(text);
+  if (match) return match.index + match[0].length;
+  if (/[.!?…]["'”’)\]]*$/.test(text)) return text.length;
+  return 0;
 }
 
 export function buildPrompt({ chunks, visitor, lang }) {
@@ -291,7 +389,7 @@ function overviewAnswer(index, section, lang) {
   return `[[emote:confident]] [[gesture:${section === 'karya' ? 'present' : 'explain'}]] [[action:${action}]] ${text}`;
 }
 
-function localAnswer({ query, index, visitor, lang }) {
+function localAnswer({ query, searchQuery = query, index, visitor, lang }) {
   const smalltalk = SMALLTALK[lang].find((s) => s.test.test(query));
   if (smalltalk) {
     const m = smalltalk.test.exec(query);
@@ -299,7 +397,7 @@ function localAnswer({ query, index, visitor, lang }) {
     return `[[emote:${smalltalk.emote}]] [[gesture:${smalltalk.gesture}]] [[action:${smalltalk.action}]] ${text}`;
   }
 
-  const results = search(index, query, 3);
+  const results = search(index, searchQuery, 3);
   if (!results.length || results[0].score < 1.1) {
     return `[[emote:apologetic]] [[gesture:shrug]] [[action:open:mailto:halo@sagara.studio]] ${
       lang === 'en'
@@ -309,12 +407,12 @@ function localAnswer({ query, index, visitor, lang }) {
   }
 
   const top = results[0];
-  const specific = titleMentioned(query, top);
-  if (top.sectionHit && !specific && OVERVIEW.test(query)) {
+  const specific = titleMentioned(searchQuery, top);
+  if (top.sectionHit && !specific && OVERVIEW.test(searchQuery)) {
     const overview = overviewAnswer(index, top.section, lang);
     if (overview) return overview;
   }
-  const sentences = relevantSentences(top, query, 2);
+  const sentences = relevantSentences(top, searchQuery, 2);
   const shortTitle = top.title.split(' — ')[0].trim();
   // A FAQ heading is already the question, so repeating it would read like a stutter.
   const opener = specific
@@ -365,11 +463,14 @@ export function createBrain({ index, log = () => {} }) {
         return;
       }
 
-      const chunks = search(index, query, 4);
+      const resolved = resolveQuery(query, history);
+      const chunks = search(index, resolved.query, 4);
       yield {
         type: 'meta',
         provider: null,
         lang,
+        confidence: chunks[0]?.confidence ?? 0,
+        carried: resolved.carried,
         sources: chunks.slice(0, 3).map((c) => ({ title: c.title, section: c.section })),
       };
 
@@ -391,9 +492,44 @@ export function createBrain({ index, log = () => {} }) {
           if (name === 'openai') stream = openaiStream({ baseUrl: openaiBase, apiKey: openaiKey, model: openaiModel, messages, signal: controller.signal });
           if (name === 'gemini') stream = geminiStream({ apiKey: geminiKey, model: geminiModel, messages, signal: controller.signal });
           if (name === 'ollama') stream = ollamaStream({ url: ollamaUrl, model: ollamaModel, messages, signal: controller.signal });
+          const sanitizer = createDirectiveSanitizer();
+          let pending = '';
+          let blocked = null;
+          const flushSentence = function* (sentence) {
+            const check = verifyGrounding(sentence, chunks);
+            if (!check.ok) {
+              blocked = check;
+              return;
+            }
+            if (sentence.trim()) {
+              emitted = true;
+              yield { type: 'delta', value: sentence, provider: name };
+            }
+          };
           for await (const delta of stream) {
+            pending += sanitizer.push(delta);
+            for (;;) {
+              const cut = sentenceCut(pending);
+              if (!cut) break;
+              const sentence = pending.slice(0, cut);
+              pending = pending.slice(cut);
+              yield* flushSentence(sentence);
+              if (blocked) break;
+            }
+            if (blocked) break;
+          }
+          if (!blocked) {
+            pending += sanitizer.flush();
+            if (pending.trim()) yield* flushSentence(pending);
+          }
+          if (blocked) {
+            const answer = localAnswer({ query, searchQuery: resolved.query, index, visitor, lang });
+            log(`[brain] ${name} ungrounded: ${blocked.unsupported.join(', ')}`);
             emitted = true;
-            yield { type: 'delta', value: delta, provider: name };
+            yield { type: 'grounding', ok: false, unsupported: blocked.unsupported, provider: name };
+            yield { type: 'replace', value: answer, provider: 'local' };
+            yield { type: 'done' };
+            return;
           }
           if (emitted) {
             yield { type: 'done' };
@@ -408,7 +544,7 @@ export function createBrain({ index, log = () => {} }) {
         }
       }
 
-      const answer = localAnswer({ query, index, visitor, lang });
+      const answer = localAnswer({ query, searchQuery: resolved.query, index, visitor, lang });
       const words = answer.split(/(\s+)/);
       for (const word of words) {
         if (signal?.aborted) return;

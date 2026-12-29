@@ -881,3 +881,44 @@ main {
   }
   .grain { display: none; }
 }
+
+/* Keyboard and screen-reader support */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--paper, #f2ede4);
+  color: var(--ink, #101114);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible { transform: translateY(0); }
+
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid #f0b46a;
+  outline-offset: 3px;
+}
+
+.msg--host .msg__bubble[data-grounded="false"]::after {
+  content: " · dijawab dari dokumen studio";
+  color: var(--paper-48, rgba(242, 237, 228, 0.55));
+  font-size: 0.78em;
+}

@@ -62,3 +62,31 @@ test('nonsense queries do not fabricate a match', () => {
   const results = search(index, 'zzzz qqqq', 3);
   assert.equal(results.length, 0);
 });
+
+test('adjacent query words outrank scattered matches', () => {
+  const [top] = search(index, 'harga proyek agen AI', 3);
+  assert.ok(top.confidence > 0 && top.confidence < 1);
+  assert.equal(top.section, 'harga');
+  assert.ok(top.phrase > 0, 'expected an adjacent bigram match');
+});
+
+test('confidence rises with a better match', () => {
+  const [strong] = search(index, 'berapa biaya agen AI', 1);
+  const [weak] = search(index, 'agen', 1);
+  assert.ok(strong.confidence > weak.confidence);
+});
+
+test('every content file passes the front-matter checks', () => {
+  assert.deepEqual(index.issues, []);
+  assert.ok(Object.keys(index.sections).length >= 8);
+});
+
+test('the expanded knowledge base answers technology and privacy questions', () => {
+  const [tech] = search(index, 'teknologi apa yang dipakai', 3);
+  assert.equal(tech.section, 'hero');
+  assert.match(tech.text, /three\.js/i);
+
+  const [privacy] = search(index, 'apakah data obrolan saya disimpan', 3);
+  assert.equal(privacy.section, 'faq');
+  assert.match(privacy.text, /localStorage|tidak disimpan/i);
+});
