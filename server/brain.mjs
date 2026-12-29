@@ -11,8 +11,8 @@ import {
   sanitizeDirectives,
   sentenceCut,
   verifyGrounding,
-} from '../shared/brain-core.mjs';
-import { search } from '../shared/retrieval-core.mjs';
+} from '../public/js/core/brain-core.mjs';
+import { search } from '../public/js/core/retrieval-core.mjs';
 
 export {
   EMOTES,
@@ -26,7 +26,7 @@ export {
   resolveQuery,
   sanitizeDirectives,
   verifyGrounding,
-} from '../shared/brain-core.mjs';
+} from '../public/js/core/brain-core.mjs';
 
 function sseLines(response) {
   const decoder = new TextDecoder();

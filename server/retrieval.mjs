@@ -5,7 +5,7 @@ import {
   indexChunks,
   parseFrontMatter,
   splitSections,
-} from '../shared/retrieval-core.mjs';
+} from '../public/js/core/retrieval-core.mjs';
 
 export {
   SECTION_SYNONYMS,
@@ -17,7 +17,7 @@ export {
   search,
   splitSections,
   tokenize,
-} from '../shared/retrieval-core.mjs';
+} from '../public/js/core/retrieval-core.mjs';
 
 /** Read every markdown file once; the browser gets the same shape from generated JSON. */
 export function readContentDocs(dir) {

@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T06:19:12.317Z",
+  "docs": [
+    {
+      "file": "01-profil.md",
+      "meta": {
+        "id": "profil",
+        "title": "Profil Sagara Studio",
+        "section": "hero",
+        "tags": "tentang, profil, studio, perusahaan, siapa, about, company"
+      },
+      "body": "\n# Sagara Studio\n\nSagara Studio adalah studio desain produk dan AI yang berbasis di Jakarta, Indonesia. Kami\nmembangun produk digital yang terasa hidup: antarmuka, aplikasi, dan agen AI yang bekerja\nbersama manusia.\n\n## Siapa kami\n\nKami tim kecil berisi 12 orang: desainer produk, insinyur front-end, peneliti, dan satu\nspesialis AI. Berdiri sejak 2019, sudah 40+ produk diluncurkan untuk klien di Indonesia,\nSingapura, dan Australia.\n\n## Apa yang kami percaya\n\nProduk bagus bukan yang paling banyak fitur, tapi yang paling sedikit membuat orang berpikir.\nKami mulai dari pertanyaan \"apa yang sebenarnya orang inginkan\", baru menyentuh kode.\n\n## Angka singkat\n\n- 2019: studio didirikan di Kemang, Jakarta\n- 40+ produk diluncurkan\n- 12 orang tetap, 6 kolaborator\n- 94% klien kembali untuk proyek kedua\n",
+      "sections": [
+        {
+          "heading": "",
+          "lines": [
+            "",
+            "",
+            "Sagara Studio adalah studio desain produk dan AI yang berbasis di Jakarta, Indonesia. Kami",
+            "membangun produk digital yang terasa hidup: antarmuka, aplikasi, dan agen AI yang bekerja",
+            "bersama manusia.",
+            ""
+          ],
+          "text": "Sagara Studio adalah studio desain produk dan AI yang berbasis di Jakarta, Indonesia. Kami\nmembangun produk digital yang terasa hidup: antarmuka, aplikasi, dan agen AI yang bekerja\nbersama manusia."
+        },
+        {
+          "heading": "Siapa kami",
+          "lines": [
+            "",
+            "Kami tim kecil berisi 12 orang: desainer produk, insinyur front-end, peneliti, dan satu",
+            "spesialis AI. Berdiri sejak 2019, sudah 40+ produk diluncurkan untuk klien di Indonesia,",
+            "Singapura, dan Australia.",
+            ""
+          ],
+          "text": "Kami tim kecil berisi 12 orang: desainer produk, insinyur front-end, peneliti, dan satu\nspesialis AI. Berdiri sejak 2019, sudah 40+ produk diluncurkan untuk klien di Indonesia,\nSingapura, dan Australia."
+        },
+        {
+          "heading": "Apa yang kami percaya",
+          "lines": [
+            "",
+            "Produk bagus bukan yang paling banyak fitur, tapi yang paling sedikit membuat orang berpikir.",
+            "Kami mulai dari pertanyaan \"apa yang sebenarnya orang inginkan\", baru menyentuh kode.",
+            ""
+          ],
+          "text": "Produk bagus bukan yang paling banyak fitur, tapi yang paling sedikit membuat orang berpikir.\nKami mulai dari pertanyaan \"apa yang sebenarnya orang inginkan\", baru menyentuh kode."
+        },
+        {
+          "heading": "Angka singkat",
+          "lines": [
+            "",
+            "- 2019: studio didirikan di Kemang, Jakarta",
+            "- 40+ produk diluncurkan",
+            "- 12 orang tetap, 6 kolaborator",
+            "- 94% klien kembali untuk proyek kedua",
+            ""
+          ],
+          "text": "- 2019: studio didirikan di Kemang, Jakarta\n- 40+ produk diluncurkan\n- 12 orang tetap, 6 kolaborator\n- 94% klien kembali untuk proyek kedua"
+        }
+      ]
+    },
+    {
+      "file": "02-layanan.md",
+      "meta": {
+        "id": "layanan",
+        "title": "Layanan",
+        "section": "layanan",
+        "tags": "layanan, jasa, service, bisa apa, bantuan, offering"
+      },
+      "body": "\n# Layanan\n\n## Desain produk\n\nRiset pengguna, arsitektur informasi, wireframe, prototipe interaktif, dan design system.\nCocok untuk tim yang mau membangun produk baru dari nol atau merapikan produk yang sudah ada.\nDurasi tipikal 4 sampai 8 minggu.\n\n## Rekayasa front-end\n\nKami menulis front-end sendiri: React, Next.js, Svelte, atau vanilla kalau memang lebih baik.\nTermasuk aksesibilitas, performa, dan pengujian. Kami tidak menyerahkan Figma lalu pergi.\n\n## Agen AI untuk produk\n\nIni spesialisasi kami. Kami membangun agen yang benar-benar berguna: pencarian yang paham\nkonteks, asisten di dalam aplikasi, agen suara, dan karakter 3D yang bisa berbicara dengan\npengunjung. Selalu dengan evaluasi, bukan sekadar demo.\n\n## Audit dan perbaikan\n\nUntuk produk yang sudah berjalan tapi terasa lambat, membingungkan, atau tidak dipakai.\nDua minggu, satu laporan tebal, satu rencana perbaikan yang bisa langsung dieksekusi.\n\n## Pelatihan tim\n\nWorkshop dua hari untuk tim produk: riset ringan, penulisan mikro, dan cara mengevaluasi\nfitur AI sebelum diluncurkan.\n",
+      "sections": [
+        {
+          "heading": "Desain produk",
+          "lines": [
+            "",
+            "Riset pengguna, arsitektur informasi, wireframe, prototipe interaktif, dan design system.",
+            "Cocok untuk tim yang mau membangun produk baru dari nol atau merapikan produk yang sudah ada.",
+            "Durasi tipikal 4 sampai 8 minggu.",
+            ""
+          ],
+          "text": "Riset pengguna, arsitektur informasi, wireframe, prototipe interaktif, dan design system.\nCocok untuk tim yang mau membangun produk baru dari nol atau merapikan produk yang sudah ada.\nDurasi tipikal 4 sampai 8 minggu."
+        },
+        {
+          "heading": "Rekayasa front-end",
+          "lines": [
+            "",
+            "Kami menulis front-end sendiri: React, Next.js, Svelte, atau vanilla kalau memang lebih baik.",
+            "Termasuk aksesibilitas, performa, dan pengujian. Kami tidak menyerahkan Figma lalu pergi.",
+            ""
+          ],
+          "text": "Kami menulis front-end sendiri: React, Next.js, Svelte, atau vanilla kalau memang lebih baik.\nTermasuk aksesibilitas, performa, dan pengujian. Kami tidak menyerahkan Figma lalu pergi."
+        },
+        {
+          "heading": "Agen AI untuk produk",
+          "lines": [
+            "",
+            "Ini spesialisasi kami. Kami membangun agen yang benar-benar berguna: pencarian yang paham",
+            "konteks, asisten di dalam aplikasi, agen suara, dan karakter 3D yang bisa berbicara dengan",
+            "pengunjung. Selalu dengan evaluasi, bukan sekadar demo.",
+            ""
+          ],
+          "text": "Ini spesialisasi kami. Kami membangun agen yang benar-benar berguna: pencarian yang paham\nkonteks, asisten di dalam aplikasi, agen suara, dan karakter 3D yang bisa berbicara dengan\npengunjung. Selalu dengan evaluasi, bukan sekadar demo."
+        },
+        {
+          "heading": "Audit dan perbaikan",
+          "lines": [
+            "",
+            "Untuk produk yang sudah berjalan tapi terasa lambat, membingungkan, atau tidak dipakai.",
+            "Dua minggu, satu laporan tebal, satu rencana perbaikan yang bisa langsung dieksekusi.",
+            ""
+          ],
+          "text": "Untuk produk yang sudah berjalan tapi terasa lambat, membingungkan, atau tidak dipakai.\nDua minggu, satu laporan tebal, satu rencana perbaikan yang bisa langsung dieksekusi."
+        },
+        {
+          "heading": "Pelatihan tim",
+          "lines": [
+            "",
+            "Workshop dua hari untuk tim produk: riset ringan, penulisan mikro, dan cara mengevaluasi",
+            "fitur AI sebelum diluncurkan.",
+            ""
+          ],
+          "text": "Workshop dua hari untuk tim produk: riset ringan, penulisan mikro, dan cara mengevaluasi\nfitur AI sebelum diluncurkan."
+        }
+      ]
+    },
+    {
+      "file": "03-karya.md",
+      "meta": {
+        "id": "karya",
+        "title": "Karya pilihan",
+        "section": "karya",
+        "tags": "karya, portofolio, proyek, klien, studi kasus, work, portfolio, project"
+      },
+      "body": "\n# Karya pilihan\n\n## Segara — aplikasi nelayan\n\nAplikasi cuaca laut dan harga ikan untuk 8.000 nelayan di Jawa Timur. Kami merancang ulang\nalurnya supaya bisa dipakai dengan satu tangan di atas perahu, dengan teks besar dan ikon\ncuaca yang jelas. Hasil: waktu unggah hasil tangkapan turun 38%.\n\n## Bumi — dasbor karbon\n\nDasbor emisi untuk perusahaan manufaktur. Masalahnya bukan data, tapi kepercayaan. Kami\nmembuat setiap angka bisa diklik sampai ke sumbernya. Dipakai 14 pabrik, dipuji auditor\nkarena jejak buktinya rapi.\n\n## Loka — agen suara untuk klinik\n\nAgen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadwal, dan\nmemesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan\nringkasan yang rapi.\n\n## Raka — pemandu 3D\n\nKarakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya\nwajah, suara, dan gerak tubuh tanpa biaya per menit.\n\n## Nusa — aplikasi koperasi\n\nPencatatan simpan pinjam untuk 60 koperasi desa. Bekerja luring, sinkron saat ada sinyal.\n",
+      "sections": [
+        {
+          "heading": "Segara — aplikasi nelayan",
+          "lines": [
+            "",
+            "Aplikasi cuaca laut dan harga ikan untuk 8.000 nelayan di Jawa Timur. Kami merancang ulang",
+            "alurnya supaya bisa dipakai dengan satu tangan di atas perahu, dengan teks besar dan ikon",
+            "cuaca yang jelas. Hasil: waktu unggah hasil tangkapan turun 38%.",
+            ""
+          ],
+          "text": "Aplikasi cuaca laut dan harga ikan untuk 8.000 nelayan di Jawa Timur. Kami merancang ulang\nalurnya supaya bisa dipakai dengan satu tangan di atas perahu, dengan teks besar dan ikon\ncuaca yang jelas. Hasil: waktu unggah hasil tangkapan turun 38%."
+        },
+        {
+          "heading": "Bumi — dasbor karbon",
+          "lines": [
+            "",
+            "Dasbor emisi untuk perusahaan manufaktur. Masalahnya bukan data, tapi kepercayaan. Kami",
+            "membuat setiap angka bisa diklik sampai ke sumbernya. Dipakai 14 pabrik, dipuji auditor",
+            "karena jejak buktinya rapi.",
+            ""
+          ],
+          "text": "Dasbor emisi untuk perusahaan manufaktur. Masalahnya bukan data, tapi kepercayaan. Kami\nmembuat setiap angka bisa diklik sampai ke sumbernya. Dipakai 14 pabrik, dipuji auditor\nkarena jejak buktinya rapi."
+        },
+        {
+          "heading": "Loka — agen suara untuk klinik",
+          "lines": [
+            "",
+            "Agen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadwal, dan",
+            "memesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan",
+            "ringkasan yang rapi.",
+            ""
+          ],
+          "text": "Agen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadwal, dan\nmemesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan\nringkasan yang rapi."
+        },
+        {
+          "heading": "Raka — pemandu 3D",
+          "lines": [
+            "",
+            "Karakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya",
+            "wajah, suara, dan gerak tubuh tanpa biaya per menit.",
+            ""
+          ],
+          "text": "Karakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya\nwajah, suara, dan gerak tubuh tanpa biaya per menit."
+        },
+        {
+          "heading": "Nusa — aplikasi koperasi",
+          "lines": [
+            "",
+            "Pencatatan simpan pinjam untuk 60 koperasi desa. Bekerja luring, sinkron saat ada sinyal.",
+            ""
+          ],
+          "text": "Pencatatan simpan pinjam untuk 60 koperasi desa. Bekerja luring, sinkron saat ada sinyal."
+        }
+      ]
+    },
+    {
+      "file": "04-proses.md",
+      "meta": {
+        "id": "proses",
+        "title": "Cara kami bekerja",
+        "section": "proses",
+        "tags": "proses, cara kerja, tahapan, timeline, alur, process, how"
+      },
+      "body": "\n# Cara kami bekerja\n\n## 1. Percakapan awal\n\nSatu jam, gratis. Kami mendengar masalahnya, bukan langsung menawarkan solusi. Kalau kami\nbukan orang yang tepat, kami bilang.\n\n## 2. Sprint temuan\n\nSatu sampai dua minggu: wawancara pengguna, audit produk lama, dan satu dokumen arah.\nAnda keluar dengan keputusan, bukan tumpukan slide.\n\n## 3. Bangun dan uji\n\nSiklus dua minggu. Setiap Jumat ada demo yang bisa diklik, bukan laporan. Uji dengan\npengguna sungguhan di minggu kedua.\n\n## 4. Serah terima\n\nKode, design system, dokumentasi, dan sesi rekaman untuk tim Anda. Kami tetap bisa dihubungi\n30 hari setelah peluncuran tanpa biaya tambahan.\n",
+      "sections": [
+        {
+          "heading": "1. Percakapan awal",
+          "lines": [
+            "",
+            "Satu jam, gratis. Kami mendengar masalahnya, bukan langsung menawarkan solusi. Kalau kami",
+            "bukan orang yang tepat, kami bilang.",
+            ""
+          ],
+          "text": "Satu jam, gratis. Kami mendengar masalahnya, bukan langsung menawarkan solusi. Kalau kami\nbukan orang yang tepat, kami bilang."
+        },
+        {
+          "heading": "2. Sprint temuan",
+          "lines": [
+            "",
+            "Satu sampai dua minggu: wawancara pengguna, audit produk lama, dan satu dokumen arah.",
+            "Anda keluar dengan keputusan, bukan tumpukan slide.",
+            ""
+          ],
+          "text": "Satu sampai dua minggu: wawancara pengguna, audit produk lama, dan satu dokumen arah.\nAnda keluar dengan keputusan, bukan tumpukan slide."
+        },
+        {
+          "heading": "3. Bangun dan uji",
+          "lines": [
+            "",
+            "Siklus dua minggu. Setiap Jumat ada demo yang bisa diklik, bukan laporan. Uji dengan",
+            "pengguna sungguhan di minggu kedua.",
+            ""
+          ],
+          "text": "Siklus dua minggu. Setiap Jumat ada demo yang bisa diklik, bukan laporan. Uji dengan\npengguna sungguhan di minggu kedua."
+        },
+        {
+          "heading": "4. Serah terima",
+          "lines": [
+            "",
+            "Kode, design system, dokumentasi, dan sesi rekaman untuk tim Anda. Kami tetap bisa dihubungi",
+            "30 hari setelah peluncuran tanpa biaya tambahan.",
+            ""
+          ],
+          "text": "Kode, design system, dokumentasi, dan sesi rekaman untuk tim Anda. Kami tetap bisa dihubungi\n30 hari setelah peluncuran tanpa biaya tambahan."
+        }
+      ]
+    },
+    {
+      "file": "05-harga.md",
+      "meta": {
+        "id": "harga",
+        "title": "Harga",
+        "section": "harga",
+        "tags": "harga, biaya, tarif, paket, budget, price, pricing, cost"
+      },
+      "body": "\n# Harga\n\n## Sprint temuan\n\nRp 45 juta, 1 sampai 2 minggu. Termasuk riset pengguna, audit, dan arah produk.\n\n## Proyek produk\n\nMulai Rp 180 juta untuk 6 sampai 10 minggu, satu tim penuh: desainer, insinyur, peneliti.\nHarga akhir tergantung ruang lingkup yang kita sepakati bersama.\n\n## Agen AI\n\nMulai Rp 240 juta, termasuk evaluasi, guardrail, dan 3 bulan pendampingan setelah rilis.\nBiaya model bahasa bulanan ditanggung klien langsung ke penyedia, biasanya di bawah Rp 2 juta\nuntuk produk skala awal.\n\n## Retainer\n\nRp 60 juta per bulan untuk tim yang butuh kapasitas desain dan engineering berkelanjutan.\nMinimum 3 bulan.\n\n## Catatan\n\nSemua harga dalam rupiah, belum termasuk PPN 11%. Kami tidak menagih biaya per jam; Anda\nmembayar hasil, bukan kehadiran.\n",
+      "sections": [
+        {
+          "heading": "Sprint temuan",
+          "lines": [
+            "",
+            "Rp 45 juta, 1 sampai 2 minggu. Termasuk riset pengguna, audit, dan arah produk.",
+            ""
+          ],
+          "text": "Rp 45 juta, 1 sampai 2 minggu. Termasuk riset pengguna, audit, dan arah produk."
+        },
+        {
+          "heading": "Proyek produk",
+          "lines": [
+            "",
+            "Mulai Rp 180 juta untuk 6 sampai 10 minggu, satu tim penuh: desainer, insinyur, peneliti.",
+            "Harga akhir tergantung ruang lingkup yang kita sepakati bersama.",
+            ""
+          ],
+          "text": "Mulai Rp 180 juta untuk 6 sampai 10 minggu, satu tim penuh: desainer, insinyur, peneliti.\nHarga akhir tergantung ruang lingkup yang kita sepakati bersama."
+        },
+        {
+          "heading": "Agen AI",
+          "lines": [
+            "",
+            "Mulai Rp 240 juta, termasuk evaluasi, guardrail, dan 3 bulan pendampingan setelah rilis.",
+            "Biaya model bahasa bulanan ditanggung klien langsung ke penyedia, biasanya di bawah Rp 2 juta",
+            "untuk produk skala awal.",
+            ""
+          ],
+          "text": "Mulai Rp 240 juta, termasuk evaluasi, guardrail, dan 3 bulan pendampingan setelah rilis.\nBiaya model bahasa bulanan ditanggung klien langsung ke penyedia, biasanya di bawah Rp 2 juta\nuntuk produk skala awal."
+        },
+        {
+          "heading": "Retainer",
+          "lines": [
+            "",
+            "Rp 60 juta per bulan untuk tim yang butuh kapasitas desain dan engineering berkelanjutan.",
+            "Minimum 3 bulan.",
+            ""
+          ],
+          "text": "Rp 60 juta per bulan untuk tim yang butuh kapasitas desain dan engineering berkelanjutan.\nMinimum 3 bulan."
+        },
+        {
+          "heading": "Catatan",
+          "lines": [
+            "",
+            "Semua harga dalam rupiah, belum termasuk PPN 11%. Kami tidak menagih biaya per jam; Anda",
+            "membayar hasil, bukan kehadiran.",
+            ""
+          ],
+          "text": "Semua harga dalam rupiah, belum termasuk PPN 11%. Kami tidak menagih biaya per jam; Anda\nmembayar hasil, bukan kehadiran."
+        }
+      ]
+    },
+    {
+      "file": "06-tim.md",
+      "meta": {
+        "id": "tim",
+        "title": "Tim",
+        "section": "tim",
+        "tags": "tim, orang, siapa saja, founder, team, people"
+      },
+      "body": "\n# Tim\n\n## Anindya Prasetya — Pendiri dan desainer produk\n\nSebelumnya memimpin desain di salah satu e-commerce terbesar Indonesia. Percaya bahwa\nantarmuka terbaik adalah yang tidak perlu dijelaskan.\n\n## Baskara Widodo — Insinyur utama\n\n15 tahun menulis front-end, dari bank sampai satelit. Obsesif soal performa dan aksesibilitas.\n\n## Citra Halim — Peneliti\n\nAntropolog yang beralih ke riset produk. Sudah mewawancarai lebih dari 900 orang di 14 kota.\n\n## Damar Suryo — Spesialis AI\n\nMembangun sistem evaluasi untuk model bahasa sebelum itu menjadi populer. Menjaga agen kami\ntidak berbohong.\n",
+      "sections": [
+        {
+          "heading": "Anindya Prasetya — Pendiri dan desainer produk",
+          "lines": [
+            "",
+            "Sebelumnya memimpin desain di salah satu e-commerce terbesar Indonesia. Percaya bahwa",
+            "antarmuka terbaik adalah yang tidak perlu dijelaskan.",
+            ""
+          ],
+          "text": "Sebelumnya memimpin desain di salah satu e-commerce terbesar Indonesia. Percaya bahwa\nantarmuka terbaik adalah yang tidak perlu dijelaskan."
+        },
+        {
+          "heading": "Baskara Widodo — Insinyur utama",
+          "lines": [
+            "",
+            "15 tahun menulis front-end, dari bank sampai satelit. Obsesif soal performa dan aksesibilitas.",
+            ""
+          ],
+          "text": "15 tahun menulis front-end, dari bank sampai satelit. Obsesif soal performa dan aksesibilitas."
+        },
+        {
+          "heading": "Citra Halim — Peneliti",
+          "lines": [
+            "",
+            "Antropolog yang beralih ke riset produk. Sudah mewawancarai lebih dari 900 orang di 14 kota.",
+            ""
+          ],
+          "text": "Antropolog yang beralih ke riset produk. Sudah mewawancarai lebih dari 900 orang di 14 kota."
+        },
+        {
+          "heading": "Damar Suryo — Spesialis AI",
+          "lines": [
+            "",
+            "Membangun sistem evaluasi untuk model bahasa sebelum itu menjadi populer. Menjaga agen kami",
+            "tidak berbohong.",
+            ""
+          ],
+          "text": "Membangun sistem evaluasi untuk model bahasa sebelum itu menjadi populer. Menjaga agen kami\ntidak berbohong."
+        }
+      ]
+    },
+    {
+      "file": "07-kontak.md",
+      "meta": {
+        "id": "kontak",
+        "title": "Kontak",
+        "section": "kontak",
+        "tags": "kontak, hubungi, email, telepon, alamat, contact, alamat kantor, lokasi"
+      },
+      "body": "\n# Kontak\n\n## Surel\n\nhalo@sagara.studio untuk proyek baru. Kami membalas dalam satu hari kerja.\n\n## Telepon dan WhatsApp\n\n+62 812 3456 7890, Senin sampai Jumat, 09.00 sampai 18.00 WIB.\n\n## Kantor\n\nJalan Kemang Raya 12, Jakarta Selatan 12730. Kami biasanya di kantor Selasa dan Kamis;\nselebihnya bekerja dari mana saja. Kalau mau datang, kabari dulu supaya ada orang.\n\n## Media sosial\n\nInstagram @sagara.studio dan LinkedIn Sagara Studio.\n\n## Waktu tunggu\n\nSaat ini kami punya satu slot untuk proyek yang mulai bulan depan. Proyek agen AI biasanya\nantre dua sampai tiga minggu.\n",
+      "sections": [
+        {
+          "heading": "Surel",
+          "lines": [
+            "",
+            "halo@sagara.studio untuk proyek baru. Kami membalas dalam satu hari kerja.",
+            ""
+          ],
+          "text": "halo@sagara.studio untuk proyek baru. Kami membalas dalam satu hari kerja."
+        },
+        {
+          "heading": "Telepon dan WhatsApp",
+          "lines": [
+            "",
+            "+62 812 3456 7890, Senin sampai Jumat, 09.00 sampai 18.00 WIB.",
+            ""
+          ],
+          "text": "+62 812 3456 7890, Senin sampai Jumat, 09.00 sampai 18.00 WIB."
+        },
+        {
+          "heading": "Kantor",
+          "lines": [
+            "",
+            "Jalan Kemang Raya 12, Jakarta Selatan 12730. Kami biasanya di kantor Selasa dan Kamis;",
+            "selebihnya bekerja dari mana saja. Kalau mau datang, kabari dulu supaya ada orang.",
+            ""
+          ],
+          "text": "Jalan Kemang Raya 12, Jakarta Selatan 12730. Kami biasanya di kantor Selasa dan Kamis;\nselebihnya bekerja dari mana saja. Kalau mau datang, kabari dulu supaya ada orang."
+        },
+        {
+          "heading": "Media sosial",
+          "lines": [
+            "",
+            "Instagram @sagara.studio dan LinkedIn Sagara Studio.",
+            ""
+          ],
+          "text": "Instagram @sagara.studio dan LinkedIn Sagara Studio."
+        },
+        {
+          "heading": "Waktu tunggu",
+          "lines": [
+            "",
+            "Saat ini kami punya satu slot untuk proyek yang mulai bulan depan. Proyek agen AI biasanya",
+            "antre dua sampai tiga minggu.",
+            ""
+          ],
+          "text": "Saat ini kami punya satu slot untuk proyek yang mulai bulan depan. Proyek agen AI biasanya\nantre dua sampai tiga minggu."
+        }
+      ]
+    },
+    {
+      "file": "08-faq.md",
+      "meta": {
+        "id": "faq",
+        "title": "Pertanyaan yang sering muncul",
+        "section": "faq",
+        "tags": "faq, sering ditanya, syarat, garansi, revisi, bahasa, remote, freelance"
+      },
+      "body": "\n# Pertanyaan yang sering muncul\n\n## Apakah bisa kerja jarak jauh?\n\nBisa. Sekitar separuh klien kami di luar Jakarta. Kami bekerja dengan jam WIB dan menyediakan\ndua jam tumpang tindih dengan zona waktu Anda.\n\n## Berapa kali revisi?\n\nTidak kami batasi jumlahnya. Batasnya waktu sprint, bukan jumlah revisi. Kalau arahnya\nberubah besar, kita bicara ruang lingkup baru.\n\n## Apakah kode jadi milik kami?\n\nYa. Semua kode dan desain menjadi milik Anda setelah pembayaran terakhir. Kami hanya meminta\nizin menampilkannya di portofolio, dan itu bisa ditolak.\n\n## Apakah bisa memperbaiki produk yang sudah ada?\n\nBisa, dan itu sekitar separuh pekerjaan kami. Mulai dari audit dua minggu.\n\n## Bahasa apa saja yang didukung?\n\nIndonesia dan Inggris untuk semua layanan. Untuk agen suara, kami sudah mengerjakan Jawa,\nSunda, dan Bali.\n\n## Apakah ada garansi?\n\n30 hari pendampingan gratis setelah peluncuran untuk perbaikan bug. Bukan garansi bahwa\nproduk akan sukses di pasar, tapi garansi bahwa kami tidak menghilang.\n",
+      "sections": [
+        {
+          "heading": "Apakah bisa kerja jarak jauh?",
+          "lines": [
+            "",
+            "Bisa. Sekitar separuh klien kami di luar Jakarta. Kami bekerja dengan jam WIB dan menyediakan",
+            "dua jam tumpang tindih dengan zona waktu Anda.",
+            ""
+          ],
+          "text": "Bisa. Sekitar separuh klien kami di luar Jakarta. Kami bekerja dengan jam WIB dan menyediakan\ndua jam tumpang tindih dengan zona waktu Anda."
+        },
+        {
+          "heading": "Berapa kali revisi?",
+          "lines": [
+            "",
+            "Tidak kami batasi jumlahnya. Batasnya waktu sprint, bukan jumlah revisi. Kalau arahnya",
+            "berubah besar, kita bicara ruang lingkup baru.",
+            ""
+          ],
+          "text": "Tidak kami batasi jumlahnya. Batasnya waktu sprint, bukan jumlah revisi. Kalau arahnya\nberubah besar, kita bicara ruang lingkup baru."
+        },
+        {
+          "heading": "Apakah kode jadi milik kami?",
+          "lines": [
+            "",
+            "Ya. Semua kode dan desain menjadi milik Anda setelah pembayaran terakhir. Kami hanya meminta",
+            "izin menampilkannya di portofolio, dan itu bisa ditolak.",
+            ""
+          ],
+          "text": "Ya. Semua kode dan desain menjadi milik Anda setelah pembayaran terakhir. Kami hanya meminta\nizin menampilkannya di portofolio, dan itu bisa ditolak."
+        },
+        {
+          "heading": "Apakah bisa memperbaiki produk yang sudah ada?",
+          "lines": [
+            "",
+            "Bisa, dan itu sekitar separuh pekerjaan kami. Mulai dari audit dua minggu.",
+            ""
+          ],
+          "text": "Bisa, dan itu sekitar separuh pekerjaan kami. Mulai dari audit dua minggu."
+        },
+        {
+          "heading": "Bahasa apa saja yang didukung?",
+          "lines": [
+            "",
+            "Indonesia dan Inggris untuk semua layanan. Untuk agen suara, kami sudah mengerjakan Jawa,",
+            "Sunda, dan Bali.",
+            ""
+          ],
+          "text": "Indonesia dan Inggris untuk semua layanan. Untuk agen suara, kami sudah mengerjakan Jawa,\nSunda, dan Bali."
+        },
+        {
+          "heading": "Apakah ada garansi?",
+          "lines": [
+            "",
+            "30 hari pendampingan gratis setelah peluncuran untuk perbaikan bug. Bukan garansi bahwa",
+            "produk akan sukses di pasar, tapi garansi bahwa kami tidak menghilang.",
+            ""
+          ],
+          "text": "30 hari pendampingan gratis setelah peluncuran untuk perbaikan bug. Bukan garansi bahwa\nproduk akan sukses di pasar, tapi garansi bahwa kami tidak menghilang."
+        }
+      ]
+    },
+    {
+      "file": "09-teknologi.md",
+      "meta": {
+        "id": "teknologi",
+        "title": "Teknologi yang kami pakai",
+        "section": "hero",
+        "tags": "teknologi, stack, teknis, webgl, threejs, ai, model, performa, kecepatan, arsitektur"
+      },
+      "body": "\n# Teknologi yang kami pakai\n\nRaka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan\ntanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES\nyang dimuat langsung oleh browser.\n\n## Dari mana jawaban Raka berasal?\n\nJawaban diambil dari dokumen studio dengan pencarian BM25, lalu dirakit menjadi kalimat.\nKalau tidak ada potongan yang cukup relevan, Raka menolak menjawab alih-alih mengarang.\nModel bahasa hanya dipakai kalau kuncinya tersedia; semua jalur tetap memakai retrieval dan\nguardrail yang sama.\n\n## Apakah bisa dipasang di situs lain?\n\nBisa. Karakter, panel obrolan, dan protokol direktif dipisahkan sebagai modul, jadi bagian\n3D dapat dipakai ulang di halaman lain. Kami menyesuaikan pengetahuan, suara, dan gerak\ntubuhnya untuk merek Anda.\n",
+      "sections": [
+        {
+          "heading": "",
+          "lines": [
+            "",
+            "",
+            "Raka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan",
+            "tanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES",
+            "yang dimuat langsung oleh browser.",
+            ""
+          ],
+          "text": "Raka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan\ntanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES\nyang dimuat langsung oleh browser."
+        },
+        {
+          "heading": "Dari mana jawaban Raka berasal?",
+          "lines": [
+            "",
+            "Jawaban diambil dari dokumen studio dengan pencarian BM25, lalu dirakit menjadi kalimat.",
+            "Kalau tidak ada potongan yang cukup relevan, Raka menolak menjawab alih-alih mengarang.",
+            "Model bahasa hanya dipakai kalau kuncinya tersedia; semua jalur tetap memakai retrieval dan",
+            "guardrail yang sama.",
+            ""
+          ],
+          "text": "Jawaban diambil dari dokumen studio dengan pencarian BM25, lalu dirakit menjadi kalimat.\nKalau tidak ada potongan yang cukup relevan, Raka menolak menjawab alih-alih mengarang.\nModel bahasa hanya dipakai kalau kuncinya tersedia; semua jalur tetap memakai retrieval dan\nguardrail yang sama."
+        },
+        {
+          "heading": "Apakah bisa dipasang di situs lain?",
+          "lines": [
+            "",
+            "Bisa. Karakter, panel obrolan, dan protokol direktif dipisahkan sebagai modul, jadi bagian",
+            "3D dapat dipakai ulang di halaman lain. Kami menyesuaikan pengetahuan, suara, dan gerak",
+            "tubuhnya untuk merek Anda.",
+            ""
+          ],
+          "text": "Bisa. Karakter, panel obrolan, dan protokol direktif dipisahkan sebagai modul, jadi bagian\n3D dapat dipakai ulang di halaman lain. Kami menyesuaikan pengetahuan, suara, dan gerak\ntubuhnya untuk merek Anda."
+        }
+      ]
+    },
+    {
+      "file": "10-keamanan.md",
+      "meta": {
+        "id": "keamanan",
+        "title": "Keamanan dan data pengunjung",
+        "section": "faq",
+        "tags": "keamanan, privasi, data, cookie, rahasia, nda, gdpr, server, aman"
+      },
+      "body": "\n# Keamanan dan data\n\n## Apakah obrolan saya disimpan?\n\nTidak. Obrolan diproses di server kami sendiri dan tidak disimpan permanen. Nama dan topik\nyang Anda sebut hanya tersimpan di localStorage browser Anda, dan bisa dihapus kapan saja.\n\n## Apakah situs ini memakai cookie?\n\nTidak ada cookie pelacak. Situs hanya memakai localStorage untuk mengingat nama, bahasa, dan\ntopik kunjungan supaya sapaan kedua terasa akrab.\n\n## Apakah bisa menandatangani NDA?\n\nBisa. Kami rutin menandatangani NDA sebelum sprint temuan dimulai. Kode dan data klien tidak\npernah dipakai untuk melatih model pihak ketiga.\n",
+      "sections": [
+        {
+          "heading": "Apakah obrolan saya disimpan?",
+          "lines": [
+            "",
+            "Tidak. Obrolan diproses di server kami sendiri dan tidak disimpan permanen. Nama dan topik",
+            "yang Anda sebut hanya tersimpan di localStorage browser Anda, dan bisa dihapus kapan saja.",
+            ""
+          ],
+          "text": "Tidak. Obrolan diproses di server kami sendiri dan tidak disimpan permanen. Nama dan topik\nyang Anda sebut hanya tersimpan di localStorage browser Anda, dan bisa dihapus kapan saja."
+        },
+        {
+          "heading": "Apakah situs ini memakai cookie?",
+          "lines": [
+            "",
+            "Tidak ada cookie pelacak. Situs hanya memakai localStorage untuk mengingat nama, bahasa, dan",
+            "topik kunjungan supaya sapaan kedua terasa akrab.",
+            ""
+          ],
+          "text": "Tidak ada cookie pelacak. Situs hanya memakai localStorage untuk mengingat nama, bahasa, dan\ntopik kunjungan supaya sapaan kedua terasa akrab."
+        },
+        {
+          "heading": "Apakah bisa menandatangani NDA?",
+          "lines": [
+            "",
+            "Bisa. Kami rutin menandatangani NDA sebelum sprint temuan dimulai. Kode dan data klien tidak",
+            "pernah dipakai untuk melatih model pihak ketiga.",
+            ""
+          ],
+          "text": "Bisa. Kami rutin menandatangani NDA sebelum sprint temuan dimulai. Kode dan data klien tidak\npernah dipakai untuk melatih model pihak ketiga."
+        }
+      ]
+    }
+  ],
+  "chunks": 44,
+  "sections": {
+    "hero": 7,
+    "layanan": 5,
+    "karya": 5,
+    "proses": 4,
+    "harga": 5,
+    "tim": 4,
+    "kontak": 5,
+    "faq": 9
+  },
+  "issues": []
+}
