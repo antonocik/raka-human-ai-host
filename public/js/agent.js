@@ -1,6 +1,5 @@
 import { DirectiveParser } from './directives.js';
-
-const SENTENCE_END = /[.!?…](?:["'”’)\]]*)(?=\s|$)/g;
+import { SentenceSplitter } from './segmenter.js';
 
 export class Agent {
   constructor({ character, voice, memory, ui, actions, config }) {
@@ -79,7 +78,6 @@ export class Agent {
     this.history.push({ role: 'user', content: question });
 
     const parser = new DirectiveParser();
-    let spoken = '';
     let full = '';
     let sources = [];
     let provider = '';
@@ -88,21 +86,13 @@ export class Agent {
 
     this.controller = new AbortController();
 
+    const splitter = new SentenceSplitter();
     const handleText = (chunk, append = true) => {
       if (!chunk) return;
       full += chunk;
       if (append) bubble.append(chunk);
       else bubble.replace(chunk);
-      spoken += chunk;
-      let match;
-      SENTENCE_END.lastIndex = 0;
-      let cut = -1;
-      while ((match = SENTENCE_END.exec(spoken)) !== null) cut = match.index + match[0].length;
-      if (cut > 0) {
-        const sentence = spoken.slice(0, cut);
-        spoken = spoken.slice(cut);
-        this.enqueueSpeech(sentence);
-      }
+      for (const sentence of splitter.push(chunk)) this.enqueueSpeech(sentence);
     };
 
     try {
@@ -158,8 +148,8 @@ export class Agent {
           if (event.type === 'replace') {
             this.stopSpeech();
             parser.reset();
+            splitter.reset();
             full = '';
-            spoken = '';
             if (event.provider) provider = event.provider;
             const { text: piece, directives } = parser.push(event.value);
             for (const directive of directives) this.applyDirective(directive);
@@ -176,7 +166,7 @@ export class Agent {
       const tail = parser.flush();
       for (const directive of tail.directives) this.applyDirective(directive);
       handleText(tail.text);
-      if (spoken.trim()) this.enqueueSpeech(spoken);
+      for (const sentence of splitter.flush()) this.enqueueSpeech(sentence);
     } catch (error) {
       if (error.name === 'AbortError') {
         this.ui.endAssistantMessage(bubble, { aborted: true });
