@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildIndex } from '../server/retrieval.mjs';
-import { createBrain, guard, detectLang, sanitizeDirectives, createDirectiveSanitizer, EMOTES, GESTURES } from '../server/brain.mjs';
+import { createBrain, guard, detectLang, resolveQuery, sanitizeDirectives, createDirectiveSanitizer, EMOTES, GESTURES } from '../server/brain.mjs';
 
 const contentDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
 const index = buildIndex(contentDir);
@@ -98,4 +98,25 @@ test('an unterminated tag never leaks to the visitor', () => {
   let out = sanitizer.push('Halo [[emote:wa');
   out += sanitizer.flush();
   assert.equal(out, 'Halo ');
+});
+
+test('a short follow-up reuses the previous question for retrieval only', () => {
+  const history = [{ role: 'user', content: 'ceritakan proyek Segara' }];
+  const resolved = resolveQuery('berapa lama pengerjaannya?', history);
+  assert.equal(resolved.carried, true);
+  assert.match(resolved.query, /Segara/);
+  assert.equal(resolveQuery('berapa biaya agen AI', history).carried, false);
+});
+
+test('the follow-up lands on the section from the earlier turn', async () => {
+  let meta = null;
+  for await (const event of brain.stream({
+    query: 'berapa lama pengerjaannya?',
+    history: [{ role: 'user', content: 'ceritakan proyek Segara' }],
+  })) {
+    if (event.type === 'meta') meta = event;
+  }
+  assert.ok(meta);
+  assert.equal(meta.carried, true);
+  assert.equal(meta.sources[0].section, 'karya');
 });

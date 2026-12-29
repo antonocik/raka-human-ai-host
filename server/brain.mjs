@@ -25,6 +25,25 @@ export function detectLang(text) {
   return en > id ? 'en' : 'id';
 }
 
+const FOLLOW_UP = /^(kalau|kalo|dan|terus|lalu|yang|itu|tadi|nya|juga|sama|then|and|what about|how about|the)\b/i;
+
+/**
+ * Follow-ups like "kalau yang agen AI?" carry no retrieval signal on their own. When the
+ * question is short or starts with an anaphor, the previous question is prepended for
+ * scoring only; the model still receives the visitor's exact words.
+ */
+export function resolveQuery(query, history = []) {
+  const terms = tokenize(query);
+  if (!terms.length) return { query, carried: false };
+  const followUp = FOLLOW_UP.test(query.trim()) || terms.length <= 2;
+  if (!followUp) return { query, carried: false };
+  const previous = [...history]
+    .reverse()
+    .find((m) => m.role !== 'assistant' && typeof m.content === 'string' && m.content.trim() && m.content.trim() !== query.trim());
+  if (!previous) return { query, carried: false };
+  return { query: `${previous.content.trim()} ${query}`, carried: true };
+}
+
 export function normalizeDirective(kind, value) {
   const k = String(kind).toLowerCase().trim();
   const v = String(value).toLowerCase().trim();
@@ -338,7 +357,7 @@ function overviewAnswer(index, section, lang) {
   return `[[emote:confident]] [[gesture:${section === 'karya' ? 'present' : 'explain'}]] [[action:${action}]] ${text}`;
 }
 
-function localAnswer({ query, index, visitor, lang }) {
+function localAnswer({ query, searchQuery = query, index, visitor, lang }) {
   const smalltalk = SMALLTALK[lang].find((s) => s.test.test(query));
   if (smalltalk) {
     const m = smalltalk.test.exec(query);
@@ -346,7 +365,7 @@ function localAnswer({ query, index, visitor, lang }) {
     return `[[emote:${smalltalk.emote}]] [[gesture:${smalltalk.gesture}]] [[action:${smalltalk.action}]] ${text}`;
   }
 
-  const results = search(index, query, 3);
+  const results = search(index, searchQuery, 3);
   if (!results.length || results[0].score < 1.1) {
     return `[[emote:apologetic]] [[gesture:shrug]] [[action:open:mailto:halo@sagara.studio]] ${
       lang === 'en'
@@ -356,12 +375,12 @@ function localAnswer({ query, index, visitor, lang }) {
   }
 
   const top = results[0];
-  const specific = titleMentioned(query, top);
-  if (top.sectionHit && !specific && OVERVIEW.test(query)) {
+  const specific = titleMentioned(searchQuery, top);
+  if (top.sectionHit && !specific && OVERVIEW.test(searchQuery)) {
     const overview = overviewAnswer(index, top.section, lang);
     if (overview) return overview;
   }
-  const sentences = relevantSentences(top, query, 2);
+  const sentences = relevantSentences(top, searchQuery, 2);
   const shortTitle = top.title.split(' — ')[0].trim();
   // A FAQ heading is already the question, so repeating it would read like a stutter.
   const opener = specific
@@ -412,12 +431,14 @@ export function createBrain({ index, log = () => {} }) {
         return;
       }
 
-      const chunks = search(index, query, 4);
+      const resolved = resolveQuery(query, history);
+      const chunks = search(index, resolved.query, 4);
       yield {
         type: 'meta',
         provider: null,
         lang,
         confidence: chunks[0]?.confidence ?? 0,
+        carried: resolved.carried,
         sources: chunks.slice(0, 3).map((c) => ({ title: c.title, section: c.section })),
       };
 
@@ -464,7 +485,7 @@ export function createBrain({ index, log = () => {} }) {
         }
       }
 
-      const answer = localAnswer({ query, index, visitor, lang });
+      const answer = localAnswer({ query, searchQuery: resolved.query, index, visitor, lang });
       const words = answer.split(/(\s+)/);
       for (const word of words) {
         if (signal?.aborted) return;
