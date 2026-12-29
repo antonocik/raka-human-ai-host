@@ -8,6 +8,7 @@ import { Agent } from './agent.js';
 import { createTransports } from './transport.js';
 import { loadKnowledge } from './kb.js';
 import { createLocalBrain } from './local-brain.js';
+import { askUrl, parseAsk } from './links.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,6 +27,7 @@ const els = {
   voiceBtn: $('btn-voice'),
   micBtn: $('btn-mic'),
   collapseBtn: $('btn-collapse'),
+  shareBtn: $('btn-share'),
   loader: $('loader'),
   loaderBar: $('loader-bar'),
   loaderMeta: $('loader-meta'),
@@ -204,6 +206,21 @@ async function boot() {
   });
 
   els.collapseBtn.addEventListener('click', () => toggleChat());
+
+  els.shareBtn?.addEventListener('click', async () => {
+    const last = [...agent.history].reverse().find((turn) => turn.role === 'user')?.content;
+    if (!last) {
+      showBubble('Tanya sesuatu dulu, lalu tautannya bisa dibagikan.');
+      return;
+    }
+    const link = askUrl(location.href, last);
+    try {
+      await navigator.clipboard.writeText(link);
+      showBubble('Tautan pertanyaan disalin.');
+    } catch {
+      window.prompt('Salin tautan ini:', link);
+    }
+  });
   els.chat.addEventListener('click', (event) => {
     if (els.chat.classList.contains('chat--collapsed') && !event.target.closest('#btn-voice')) toggleChat(false);
   });
@@ -241,6 +258,9 @@ async function boot() {
     els.collapseBtn.setAttribute('aria-expanded', 'false');
   }
   if (new URLSearchParams(location.search).has('debug')) startDebugHud();
+
+  const asked = parseAsk(location.search);
+  if (asked) setTimeout(() => send(asked), 700);
 
   // Pages is https, and the service worker is what makes a second visit instant.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
