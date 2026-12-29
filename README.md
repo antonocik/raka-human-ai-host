@@ -37,16 +37,19 @@ Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://gith
 | Bahasa | Inggris | Indonesia + Inggris, terdeteksi otomatis dan diingat |
 | Aksi | Teks saja | Highlight seksi, kartu proyek, mailto, buka karya |
 | Tata letak | Kanvas penuh | Komposisi dua kolom yang sadar ruang chat, plus tata letak ponsel |
-| Pengujian | Tidak ada | 67 tes (`node --test`), tanpa dependensi |
+| Pengujian | Tidak ada | 101 tes (`node --test`), tanpa dependensi |
 
 ## Menjalankan
 
 ```bash
 npm start          # http://localhost:12000
-npm test           # 67 tes
+npm test           # 101 tes
 ```
 
 Butuh Node 20+. Tidak ada dependensi runtime; three.js di-vendor di `public/vendor/three/`.
+
+Situs ini juga berjalan tanpa server sama sekali di GitHub Pages: otak retrieval dan jawaban lokal ikut dikirim ke browser sebagai modul ESM.
+
 
 ### Memakai model bahasa sungguhan
 
@@ -73,6 +76,18 @@ Tanpa key, server otomatis jatuh ke `local`: jawaban dirakit dari kalimat yang p
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | Alamat Ollama |
 | `OLLAMA_MODEL` | `llama3.1` | Nama model Ollama |
 | `RATE_LIMIT` | `20` | Pesan per IP per menit (nilai di `server/index.mjs`) |
+
+## Deploy statis (GitHub Pages)
+
+```bash
+npm run knowledge   # tulis ulang public/data/knowledge.json
+npm run build       # hasil situs di dist/
+npm run preview     # cek dist/ di http://localhost:12000/raka-human-ai-host/
+```
+
+Versi live: <https://antonocik.github.io/raka-human-ai-host/>
+
+Tanpa `/api`, `transport.js` gagal memanggil health check lalu memakai otak lokal di halaman. Semua URL aset relatif supaya aman di subpath. Service worker menyimpan app shell, `knowledge.json`, dan model sehingga kunjungan kedua tidak mengunduh ulang.
 
 ## Arsitektur
 
@@ -106,6 +121,9 @@ server/
   brain.mjs          persona, guardrail, retrieval→jawaban, direktif, verifikasi
   retrieval.mjs      indeks BM25, tokenizer, sinonim seksi, validasi konten
   metrics.mjs        penghitung permintaan dan jendela latensi
+  base-path.mjs      normalisasi prefix untuk pratinjau subpath
+scripts/             build-knowledge.mjs, build.mjs, knowledge.mjs
+public/data/         knowledge.json hasil generate dari content/
 public/
   index.html         markup halaman
   css/app.css        sistem desain (gelap, aksen amber)
@@ -122,8 +140,14 @@ public/
     projects.js      kartu proyek
     segmenter.js     pemecah kalimat untuk TTS (desimal, surel, singkatan)
     preferences.js   deteksi gerak minim + teks pengumuman
+    transport.js     pilih /api/chat atau otak browser, plus fallback
+    kb.js            muat knowledge.json, bangun indeks di browser
+    local-brain.js   jawaban lokal dengan kontrak event yang sama
+    links.js         ?ask= dan tautan yang bisa dibagikan
+    core/            retrieval-core + brain-core (dipakai server dan browser)
+    sw.js            cache app shell
     main.js          perakitan
-tests/               67 tes node:test
+tests/               101 tes node:test
 ```
 
 ## Cara lip-sync bekerja
@@ -189,6 +213,21 @@ Parser menahannya sampai tag tertutup, jadi tidak pernah bocor ke layar walaupun
 8. **Observabilitas** — metrik, request id, log per percakapan.
 9. **Header keamanan** — CSP nonce, referrer, permissions, COOP.
 10. **Pengiriman** — ETag/304, gzip/brotli, HEAD yang benar.
+
+## Dua belas tahap berikutnya
+
+11. **Retrieval core bersama** — tokenizer dan BM25 dipakai server dan browser.
+12. **Brain core bersama** — persona, guardrail, grounding satu sumber.
+13. **Bundel pengetahuan** — `knowledge.json` dengan tes anti-basi.
+14. **Otak browser** — jawaban lokal dengan kontrak event SSE.
+15. **Transport adaptif** — pilih server atau browser, fallback saat offline.
+16. **Path relatif** — aman di subpath `/raka-human-ai-host/`.
+17. **Build statis** — `dist/` dengan `build-info.json`.
+18. **Pratinjau base path** — server lokal meniru Pages.
+19. **PWA** — manifest dan service worker.
+20. **Tautan tanya** — `?ask=` dan tombol salin tautan.
+21. **SEO statis** — canonical, OG/Twitter, JSON-LD, sitemap.
+22. **Deploy Pages** — situs live dan dokumentasi.
 
 ## Lisensi dan kredit
 

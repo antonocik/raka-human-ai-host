@@ -2,13 +2,14 @@ import { DirectiveParser } from './directives.js';
 import { SentenceSplitter } from './segmenter.js';
 
 export class Agent {
-  constructor({ character, voice, memory, ui, actions, config }) {
+  constructor({ character, voice, memory, ui, actions, config, transports }) {
     this.character = character;
     this.voice = voice;
     this.memory = memory;
     this.ui = ui;
     this.actions = actions;
     this.config = config;
+    this.transports = transports;
     this.history = [];
     this.busy = false;
     this.controller = null;
@@ -96,70 +97,43 @@ export class Agent {
     };
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
+      for await (const event of this.transports.stream({
+        query: question,
+        history: this.history.slice(-6),
+        visitor: this.memory.snapshot(),
         signal: this.controller.signal,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          message: question,
-          history: this.history.slice(-6),
-          visitor: this.memory.snapshot(),
-        }),
-      });
-
-      if (!response.ok) {
-        const detail = await response.json().catch(() => ({}));
-        throw new Error(detail.error ?? `HTTP ${response.status}`);
-      }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const frames = buffer.split('\n\n');
-        buffer = frames.pop() ?? '';
-        for (const frame of frames) {
-          const line = frame.split('\n').find((l) => l.startsWith('data:'));
-          if (!line) continue;
-          let event;
-          try { event = JSON.parse(line.slice(5).trim()); } catch { continue; }
-
-          if (event.type === 'meta') {
-            sources = event.sources ?? [];
-            bubble.setSources(sources);
-            continue;
-          }
-          if (event.type === 'delta') {
-            if (!firstTokenAt) firstTokenAt = performance.now();
-            if (event.provider) provider = event.provider;
-            const { text: piece, directives } = parser.push(event.value);
-            for (const directive of directives) this.applyDirective(directive);
-            handleText(piece);
-            continue;
-          }
-          if (event.type === 'grounding') {
-            bubble.setGrounded(event.ok);
-            continue;
-          }
-          if (event.type === 'replace') {
-            this.stopSpeech();
-            parser.reset();
-            splitter.reset();
-            full = '';
-            if (event.provider) provider = event.provider;
-            const { text: piece, directives } = parser.push(event.value);
-            for (const directive of directives) this.applyDirective(directive);
-            handleText(piece, false);
-            continue;
-          }
-          if (event.type === 'error') throw new Error(event.message);
-          if (event.type === 'stats') {
-            bubble.setStats({ ms: event.ms, ttft: Math.round(firstTokenAt - startedAt), provider });
-          }
+      })) {
+        if (event.type === 'meta') {
+          sources = event.sources ?? [];
+          if (sources.length) bubble.setSources(sources);
+          continue;
+        }
+        if (event.type === 'delta') {
+          if (!firstTokenAt) firstTokenAt = performance.now();
+          if (event.provider) provider = event.provider;
+          const { text: piece, directives } = parser.push(event.value);
+          for (const directive of directives) this.applyDirective(directive);
+          handleText(piece);
+          continue;
+        }
+        if (event.type === 'grounding') {
+          bubble.setGrounded(event.ok);
+          continue;
+        }
+        if (event.type === 'replace') {
+          this.stopSpeech();
+          parser.reset();
+          splitter.reset();
+          full = '';
+          if (event.provider) provider = event.provider;
+          const { text: piece, directives } = parser.push(event.value);
+          for (const directive of directives) this.applyDirective(directive);
+          handleText(piece, false);
+          continue;
+        }
+        if (event.type === 'error') throw new Error(event.message);
+        if (event.type === 'stats') {
+          bubble.setStats({ ms: event.ms, ttft: Math.round(firstTokenAt - startedAt), provider });
         }
       }
 
@@ -173,7 +147,7 @@ export class Agent {
         this.busy = false;
         return;
       }
-      bubble.append(` Maaf, koneksi ke otak saya terputus. Coba lagi, atau surel ${this.config.brand.email}.`);
+      bubble.append(` Maaf, saya belum bisa menjawab sekarang. Coba lagi, atau surel ${this.config.brand.email}.`);
       bubble.error(error.message);
     }
 

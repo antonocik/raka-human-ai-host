@@ -6,8 +6,11 @@ export const config = {
     email: 'halo@sagara.studio',
   },
 
+  // 'auto' probes the server and falls back to the in-page brain on static hosting.
+  transport: 'auto',
+
   character: {
-    model: '/models/raka.glb',
+    model: 'models/raka.glb',
     height: 1.8,
     // Where the character stands inside the stage, in metres.
     position: { x: -0.58, y: 0, z: 0 },

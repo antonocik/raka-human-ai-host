@@ -5,15 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sagara Studio — studio desain produk & AI, dengan pemandu 3D</title>
 <meta name="description" content="Sagara Studio merancang antarmuka, aplikasi, dan agen AI. Ditemani Raka, pemandu 3D yang bisa diajak bicara, bergerak, dan menjawab dari fakta studio.">
+<link rel="canonical" href="https://antonocik.github.io/raka-human-ai-host/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sagara Studio">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Sagara Studio — pemandu 3D yang menjawab dari fakta studio">
+<meta property="og:description" content="Layanan, harga, karya, dan tim Sagara Studio. Tanya Raka, pemandu 3D yang menjawab dengan sumber dan tanpa mengarang angka.">
+<meta property="og:url" content="https://antonocik.github.io/raka-human-ai-host/">
+<meta property="og:image" content="https://antonocik.github.io/raka-human-ai-host/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Raka, pemandu 3D Sagara Studio, di samping panel obrolan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sagara Studio — pemandu 3D yang menjawab dari fakta studio">
+<meta name="twitter:description" content="Tanya Raka soal layanan, harga, karya, dan tim. Jawaban bersumber, tanpa angka karangan.">
+<meta name="twitter:image" content="https://antonocik.github.io/raka-human-ai-host/og.jpg">
+<script type="application/ld+json" nonce="__CSP_NONCE__">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "Sagara Studio",
+      "url": "https://antonocik.github.io/raka-human-ai-host/",
+      "email": "halo@sagara.studio",
+      "telephone": "+62-812-3456-7890",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Jalan Kemang Raya 12",
+        "addressLocality": "Jakarta Selatan",
+        "addressCountry": "ID"
+      },
+      "foundingDate": "2019",
+      "logo": "https://antonocik.github.io/raka-human-ai-host/favicon.svg"
+    },
+    {
+      "@type": "WebSite",
+      "name": "Sagara Studio",
+      "url": "https://antonocik.github.io/raka-human-ai-host/",
+      "inLanguage": "id",
+      "description": "Pemandu 3D Sagara Studio yang menjawab dari fakta studio."
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#0b0c0e">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/models/raka.glb" as="fetch" crossorigin="anonymous">
-<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="models/raka.glb" as="fetch" crossorigin="anonymous">
+<link rel="stylesheet" href="css/app.css">
 <script type="importmap" nonce="__CSP_NONCE__">
 {
   "imports": {
-    "three": "/vendor/three/build/three.module.js",
-    "three/addons/": "/vendor/three/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
 </script>
@@ -243,6 +288,7 @@
       </div>
     </div>
     <div class="chat__tools">
+      <button id="btn-share" class="tool" type="button" aria-label="Salin tautan pertanyaan terakhir">Tautan</button>
       <button id="btn-voice" class="tool" type="button" aria-pressed="true">Suara: nyala</button>
       <button id="btn-collapse" class="tool tool--icon" type="button" aria-label="Perkecil obrolan" aria-expanded="true" aria-controls="chat-log">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h10M3 10h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -276,6 +322,6 @@
 
 <noscript><p class="noscript">Aktifkan JavaScript untuk melihat Raka dan mengobrol. Surel: halo@sagara.studio</p></noscript>
 
-<script type="module" src="/js/main.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
