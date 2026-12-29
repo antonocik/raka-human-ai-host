@@ -1,4 +1,5 @@
 import { projects } from './projects.js';
+import { prefersReducedMotion, scrollBehavior, announcement } from './preferences.js';
 
 const LINK_LABELS = [
   [/^mailto:/, 'Tulis surel'],
@@ -36,11 +37,12 @@ export class ChatUI {
     this.els.voiceBtn?.addEventListener('click', onVoiceToggle);
     this.els.micBtn?.addEventListener('click', () => this.onMic?.());
     this.cardTimer = null;
+    this.reducedMotion = prefersReducedMotion();
   }
 
   scrollLog() {
     const log = this.els.log;
-    log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
+    log.scrollTo({ top: log.scrollHeight, behavior: scrollBehavior(this.reducedMotion) });
   }
 
   addUserMessage(text) {
@@ -143,6 +145,7 @@ export class ChatUI {
     if (aborted && !handle.bubble.textContent.trim()) {
       handle.bubble.textContent = 'Dibatalkan.';
     }
+    this.announce(handle.bubble.textContent ?? '');
     const stats = handle.el.querySelector('.msg__meta')?.dataset.stats;
     if (stats) {
       const line = document.createElement('span');
@@ -154,8 +157,16 @@ export class ChatUI {
 
   setBusy(busy) {
     this.els.root.classList.toggle('is-busy', busy);
+    this.els.root.setAttribute('aria-busy', String(Boolean(busy)));
     this.els.input.disabled = busy;
     this.els.sendBtn.disabled = busy;
+  }
+
+  /** Streaming text would spam a live region, so only the finished reply is announced. */
+  announce(text) {
+    const live = this.els.srStatus;
+    if (!live) return;
+    live.textContent = announcement(text);
   }
 
   renderChips(lang = 'id') {
@@ -178,7 +189,7 @@ export class ChatUI {
     if (!id || id === 'none') return;
     const target = document.getElementById(id);
     if (!target) return;
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.scrollIntoView({ behavior: scrollBehavior(this.reducedMotion), block: 'center' });
     target.classList.remove('is-focus');
     void target.offsetWidth;
     target.classList.add('is-focus');

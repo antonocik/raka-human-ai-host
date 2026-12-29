@@ -27,6 +27,7 @@ const els = {
   loaderBar: $('loader-bar'),
   loaderMeta: $('loader-meta'),
   status: $('chat-status'),
+  srStatus: $('sr-status'),
 };
 
 const memory = new Memory();
@@ -91,7 +92,9 @@ function toggleChat(force) {
   const collapsed = force ?? !els.chat.classList.contains('chat--collapsed');
   els.chat.classList.toggle('chat--collapsed', collapsed);
   els.collapseBtn.setAttribute('aria-label', collapsed ? 'Perbesar obrolan' : 'Perkecil obrolan');
-  if (!collapsed) els.input.focus({ preventScroll: true });
+  els.collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+  if (collapsed) els.collapseBtn.focus({ preventScroll: true });
+  else els.input.focus({ preventScroll: true });
 }
 
 function send(text) {
@@ -218,7 +221,10 @@ async function boot() {
     }
   });
 
-  if (window.innerWidth < 1100) toggleChat(true);
+  if (window.innerWidth < 1100) {
+    els.chat.classList.add('chat--collapsed');
+    els.collapseBtn.setAttribute('aria-expanded', 'false');
+  }
   if (new URLSearchParams(location.search).has('debug')) startDebugHud();
 }
 

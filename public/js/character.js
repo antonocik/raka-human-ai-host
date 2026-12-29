@@ -116,6 +116,7 @@ export class Character {
     this.lookTarget = new THREE.Vector3(0, 1.5, 3);
     this.lookCurrent = new THREE.Vector3(0, 1.5, 3);
     this.saccade = { x: 0, y: 0, next: 0 };
+    this.reducedMotion = Boolean(stage.reducedMotion);
     this.ready = false;
     this.mouthPeak = 0;
   }
@@ -381,7 +382,7 @@ export class Character {
       }
 
       // Idle life: breathing sway and a slow weight shift.
-      const sway = Math.sin(elapsed * 0.7 + (side === 'L' ? 0 : 1.3)) * 0.012;
+      const sway = this.reducedMotion ? 0 : Math.sin(elapsed * 0.7 + (side === 'L' ? 0 : 1.3)) * 0.012;
       upper.x += sway;
       fore.x += sway * 0.5;
       upper.normalize();
@@ -420,10 +421,11 @@ export class Character {
 
     // Gesture head pose + emote head pose + talking head bob
     const talk = this.lipsync.energy;
-    const bob = Math.sin(elapsed * 8.4) * 0.9 * talk;
-    const tilt = Math.sin(elapsed * 3.1) * 0.7 * (0.3 + talk);
+    const idle = this.reducedMotion ? 0 : 1;
+    const bob = Math.sin(elapsed * 8.4) * 0.9 * talk * idle;
+    const tilt = Math.sin(elapsed * 3.1) * 0.7 * (0.3 + talk) * idle;
     let headX = this.emoteHead.x + bob;
-    let headY = this.emoteHead.y + Math.sin(elapsed * 0.6) * 1.2;
+    let headY = this.emoteHead.y + Math.sin(elapsed * 0.6) * 1.2 * idle;
     let headZ = this.emoteHead.z + tilt;
     if (g.head && envelope > 0) {
       headX += g.head[0] * envelope;
@@ -436,7 +438,7 @@ export class Character {
 
     // Gaze: follow the cursor, with saccades and a soft clamp.
     this.lookCurrent.lerp(this.lookTarget, 1 - Math.exp(-dt * 5));
-    if (now > this.saccade.next) {
+    if (!this.reducedMotion && now > this.saccade.next) {
       this.saccade.x = (Math.random() - 0.5) * 0.16;
       this.saccade.y = (Math.random() - 0.5) * 0.1;
       this.saccade.next = now + 900 + Math.random() * 2200;
@@ -459,6 +461,6 @@ export class Character {
       if (entry.smile !== undefined) entry.mesh.morphTargetInfluences[entry.smile] = clamp(this.smile + open * 0.08, 0, 1);
     }
 
-    this.root.position.y = this.config.position.y + Math.sin(elapsed * 1.35) * 0.004;
+    this.root.position.y = this.config.position.y + (this.reducedMotion ? 0 : Math.sin(elapsed * 1.35) * 0.004);
   }
 }
