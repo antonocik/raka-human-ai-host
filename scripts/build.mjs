@@ -35,6 +35,9 @@ const info = {
 };
 fs.writeFileSync(path.join(outDir, 'build-info.json'), `${JSON.stringify(info, null, 2)}\n`);
 
+const swPath = path.join(outDir, 'sw.js');
+fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replaceAll('__BUILD__', info.commit));
+
 const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
 const absolute = html.match(/(?:href|src)="\/(?!\/)/g) ?? [];
 if (absolute.length) {
