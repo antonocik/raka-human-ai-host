@@ -10,13 +10,14 @@ export const config = {
   transport: 'auto',
 
   character: {
-    model: 'models/raka.glb',
+    // `?v=` escapes browsers that cached the old model as immutable; the server now revalidates.
+    model: 'models/raka.glb?v=2',
     height: 1.8,
     // Where the character stands inside the stage, in metres.
     position: { x: -0.58, y: 0, z: 0 },
     rotationY: -0.16,
     // Hide props that fight the brand (hat, beard) — the model ships with them.
-    hide: [],
+    hide: ['Wolf3D_Beard'],
     morphs: { mouth: 'mouthOpen', smile: 'mouthSmile' },
     bones: {
       hips: 'Hips',

@@ -113,6 +113,13 @@ test('security headers come with a fresh nonce for the import map', async () => 
   assert.match(csp, new RegExp(`nonce-${nonce.replace(/[+/=]/g, (c) => `\\${c}`)}`));
 });
 
+test('the CSP lets GLTFLoader read the avatar textures', async () => {
+  const csp = (await fetch(`http://127.0.0.1:${port}/`)).headers.get('content-security-policy');
+  // Embedded textures reach the renderer through fetch(blob:); without blob: here the
+  // avatar loads but every material renders untextured white.
+  assert.match(csp, /connect-src 'self' blob:/);
+});
+
 test('each page load gets its own nonce', async () => {
   const [a, b] = await Promise.all([
     fetch(`http://127.0.0.1:${port}/`).then((r) => r.text()),
@@ -134,6 +141,15 @@ test('static assets answer conditional requests with 304', async () => {
   const second = await fetch(`http://127.0.0.1:${port}/css/app.css`, { headers: { 'if-none-match': etag } });
   assert.equal(second.status, 304);
   assert.equal(await second.text(), '');
+});
+
+test('the avatar model revalidates instead of being cached forever', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD' });
+  assert.equal(res.headers.get('cache-control'), 'no-cache');
+  const etag = res.headers.get('etag');
+  assert.ok(etag);
+  const second = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD', headers: { 'if-none-match': etag } });
+  assert.equal(second.status, 304);
 });
 
 test('the HTML page is never cached with a stale nonce', async () => {
