@@ -94,3 +94,32 @@ test('metrics report chat counters and latency after a real turn', async () => {
   assert.ok(body.latency.p95 > 0);
   assert.equal(body.chunks > 20, true);
 });
+
+test('security headers come with a fresh nonce for the import map', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/`);
+  const csp = res.headers.get('content-security-policy');
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /nonce-[A-Za-z0-9+/=]+/);
+  assert.doesNotMatch(csp, /unsafe-inline/);
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.match(res.headers.get('permissions-policy'), /microphone=\(self\)/);
+
+  const body = await res.text();
+  assert.doesNotMatch(body, /__CSP_NONCE__/);
+  const nonce = /nonce="([^"]+)"/.exec(body)?.[1];
+  assert.ok(nonce);
+  assert.match(csp, new RegExp(`nonce-${nonce.replace(/[+/=]/g, (c) => `\\${c}`)}`));
+});
+
+test('each page load gets its own nonce', async () => {
+  const [a, b] = await Promise.all([
+    fetch(`http://127.0.0.1:${port}/`).then((r) => r.text()),
+    fetch(`http://127.0.0.1:${port}/`).then((r) => r.text()),
+  ]);
+  const na = /nonce="([^"]+)"/.exec(a)?.[1];
+  const nb = /nonce="([^"]+)"/.exec(b)?.[1];
+  assert.ok(na && nb);
+  assert.notEqual(na, nb);
+});

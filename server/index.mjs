@@ -56,6 +56,28 @@ function rateLimit(ip) {
   return true;
 }
 
+const SECURITY_HEADERS = (nonce) => ({
+  'content-security-policy': [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}'`,
+    "style-src 'self'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "media-src 'self' blob:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'microphone=(self), camera=(), geolocation=()',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin',
+});
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(body) });
@@ -154,7 +176,7 @@ async function handleChat(req, res) {
   res.end();
 }
 
-function serveStatic(req, res, urlPath) {
+function serveStatic(req, res, urlPath, nonce) {
   const clean = decodeURIComponent(urlPath.split('?')[0]);
   const target = clean === '/' ? '/index.html' : clean;
   const filePath = path.join(publicDir, path.normalize(target).replace(/^([/\\])+/, ''));
@@ -169,12 +191,32 @@ function serveStatic(req, res, urlPath) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const immutable = target.startsWith('/vendor/') || target.startsWith('/models/');
+    if (ext === '.html') {
+      // The import map is an inline script, so the page needs a fresh nonce each time.
+      fs.readFile(filePath, (readErr, buffer) => {
+        if (readErr) {
+          sendJson(res, 404, { error: 'Not found' });
+          return;
+        }
+        const body = Buffer.from(buffer.toString('utf8').replaceAll('__CSP_NONCE__', nonce));
+        res.writeHead(200, {
+          'content-type': MIME['.html'],
+          'content-length': body.length,
+          'cache-control': 'no-store',
+        });
+        res.end(req.method === 'HEAD' ? undefined : body);
+      });
+      return;
+    }
     res.writeHead(200, {
       'content-type': MIME[ext] ?? 'application/octet-stream',
       'content-length': stat.size,
       'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
-      'x-content-type-options': 'nosniff',
     });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     fs.createReadStream(filePath).pipe(res);
   });
 }
@@ -182,7 +224,9 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
   const requestId = crypto.randomUUID();
+  const nonce = crypto.randomBytes(16).toString('base64');
   res.setHeader('x-request-id', requestId);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS(nonce))) res.setHeader(name, value);
   metrics.inc('http.requests');
 
   if (req.method === 'POST' && url.pathname === '/api/chat') return handleChat(req, res);
@@ -206,7 +250,7 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  return serveStatic(req, res, url.pathname);
+  return serveStatic(req, res, url.pathname, nonce);
 });
 
 server.listen(PORT, () => {
