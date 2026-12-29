@@ -370,6 +370,7 @@ export function createBrain({ index, log = () => {} }) {
         type: 'meta',
         provider: null,
         lang,
+        confidence: chunks[0]?.confidence ?? 0,
         sources: chunks.slice(0, 3).map((c) => ({ title: c.title, section: c.section })),
       };
 

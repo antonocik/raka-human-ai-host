@@ -62,3 +62,16 @@ test('nonsense queries do not fabricate a match', () => {
   const results = search(index, 'zzzz qqqq', 3);
   assert.equal(results.length, 0);
 });
+
+test('adjacent query words outrank scattered matches', () => {
+  const [top] = search(index, 'harga proyek agen AI', 3);
+  assert.ok(top.confidence > 0 && top.confidence < 1);
+  assert.equal(top.section, 'harga');
+  assert.ok(top.phrase > 0, 'expected an adjacent bigram match');
+});
+
+test('confidence rises with a better match', () => {
+  const [strong] = search(index, 'berapa biaya agen AI', 1);
+  const [weak] = search(index, 'agen', 1);
+  assert.ok(strong.confidence > weak.confidence);
+});
