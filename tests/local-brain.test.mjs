@@ -28,7 +28,7 @@ test('the browser brain streams the same event shape as the server', async () =>
 });
 
 test('the browser brain answers with valid directives and grounded figures', async () => {
-  for (const question of ['halo', 'berapa biayanya?', 'tunjukkan karya terbaik', 'siapa Damar?', 'cara menghubungi']) {
+  for (const question of ['halo', 'berapa biayanya?', 'tunjukkan karya terbaik', 'siapa Antono?', 'cara menghubungi']) {
     const list = await events(question);
     const text = textOf(list);
     assert.match(text, /^\[\[emote:[a-z]+\]\] \[\[gesture:[a-z]+\]\]/);

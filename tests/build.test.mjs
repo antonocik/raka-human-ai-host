@@ -28,7 +28,7 @@ test('npm run build produces a static site ready for a subpath deploy', () => {
   assert.deepEqual(html.match(/(?:href|src)="\/(?!\/)/g) ?? [], []);
 
   const bundle = JSON.parse(fs.readFileSync(path.join(dist, 'data/knowledge.json'), 'utf8'));
-  assert.equal(bundle.chunks, 44);
+  assert.equal(bundle.chunks, 41);
   assert.deepEqual(bundle.issues, []);
 
   const worker = fs.readFileSync(path.join(dist, 'sw.js'), 'utf8');
@@ -36,6 +36,6 @@ test('npm run build produces a static site ready for a subpath deploy', () => {
   assert.match(worker, /const VERSION = '[0-9a-f]+';/);
 
   const info = JSON.parse(fs.readFileSync(path.join(dist, 'build-info.json'), 'utf8'));
-  assert.equal(info.chunks, 44);
+  assert.equal(info.chunks, 41);
   assert.ok(info.builtAt);
 });
