@@ -5,6 +5,7 @@ import {
   createDirectiveSanitizer,
   detectLang,
   guard,
+  guardReply,
   localAnswer,
   normalizeDirective,
   resolveQuery,
@@ -148,10 +149,7 @@ export function createBrain({ index, log = () => {} }) {
           lang,
           sources: [],
         };
-        const deflected = lang === 'en'
-          ? "Nice try. I'm only here to talk about Sagara Studio, and I'm not reprogrammable. Ask me about the work instead?"
-          : 'Hampir kena. Saya hanya bicara soal Sagara Studio, dan tidak bisa diprogram ulang. Mau tanya soal karya kami?';
-        yield { type: 'delta', value: `[[emote:skeptical]] [[gesture:shrug]] [[action:highlight:karya]] ${deflected}` };
+        yield { type: 'delta', value: `[[emote:skeptical]] [[gesture:shrug]] [[action:highlight:karya]] ${guardReply(lang)}` };
         yield { type: 'done' };
         return;
       }

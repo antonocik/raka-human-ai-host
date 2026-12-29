@@ -53,6 +53,12 @@ export function normalizeDirective(kind, value) {
   return '';
 }
 
+export function guardReply(lang) {
+  return lang === 'en'
+    ? "Nice try. I'm only here to talk about Sagara Studio, and I'm not reprogrammable. Ask me about the work instead?"
+    : 'Hampir kena. Saya hanya bicara soal Sagara Studio, dan tidak bisa diprogram ulang. Mau tanya soal karya kami?';
+}
+
 export function sanitizeDirectives(text) {
   return text
     .replace(/\[\[\s*(emote|gesture|action)\s*:\s*([^\]|]*?)\s*\]\]/gi, (whole, kind, value) => normalizeDirective(kind, value))
