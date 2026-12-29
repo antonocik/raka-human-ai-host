@@ -291,7 +291,7 @@ function overviewAnswer(index, section, lang) {
       karya: `There are ${labels.length} we get asked about most: ${list}. Want me to open one?`,
       harga: `Four ways in: ${list}. Before 11% VAT.`,
       layanan: `We have ${labels.length} services: ${list}. Which is closest to what you need?`,
-      tim: `The core team is ${labels.length} people: ${list}.`,
+      tim: `The core team is ${labels.length} ${labels.length === 1 ? 'person' : 'people'}: ${list}.`,
       faq: `The ones people ask most: ${list}.`,
       proses: `It runs in ${labels.length} steps: ${list}.`,
       kontak: `You can reach us through ${list}.`,

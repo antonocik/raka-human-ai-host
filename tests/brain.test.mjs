@@ -40,7 +40,7 @@ test('directives outside the vocabulary are stripped', () => {
 });
 
 test('every reply starts with a valid emote and gesture', async () => {
-  for (const question of ['halo', 'berapa biayanya?', 'tunjukkan karya terbaik', 'siapa Damar?']) {
+  for (const question of ['halo', 'berapa biayanya?', 'tunjukkan karya terbaik', 'siapa Antono?']) {
     const { text } = await answer(question);
     const emote = /\[\[emote:([a-z]+)\]\]/.exec(text)?.[1];
     const gesture = /\[\[gesture:([a-z]+)\]\]/.exec(text)?.[1];

@@ -51,7 +51,7 @@ test('a figure outside the retrieved context is flagged', () => {
 });
 
 test('the deterministic brain never quotes a figure outside the knowledge base', async () => {
-  for (const question of ['berapa biaya agen AI', 'berapa biaya sprint temuan', 'tunjukkan karya terbaik', 'siapa Damar', 'cara menghubungi']) {
+  for (const question of ['berapa biaya agen AI', 'berapa biaya sprint temuan', 'tunjukkan karya terbaik', 'siapa Antono', 'cara menghubungi']) {
     const events = await collect(question);
     const text = events.filter((e) => e.type === 'delta' || e.type === 'replace').map((e) => e.value).join('');
     assert.equal(verifyGrounding(text, search(index, question, 4)).ok, true, `${question} invented a figure: ${text}`);

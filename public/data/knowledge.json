@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T06:19:12.317Z",
+  "generatedAt": "2026-12-29T07:21:18.086Z",
   "docs": [
     {
       "file": "01-profil.md",
@@ -309,45 +309,17 @@
         "section": "tim",
         "tags": "tim, orang, siapa saja, founder, team, people"
       },
-      "body": "\n# Tim\n\n## Anindya Prasetya — Pendiri dan desainer produk\n\nSebelumnya memimpin desain di salah satu e-commerce terbesar Indonesia. Percaya bahwa\nantarmuka terbaik adalah yang tidak perlu dijelaskan.\n\n## Baskara Widodo — Insinyur utama\n\n15 tahun menulis front-end, dari bank sampai satelit. Obsesif soal performa dan aksesibilitas.\n\n## Citra Halim — Peneliti\n\nAntropolog yang beralih ke riset produk. Sudah mewawancarai lebih dari 900 orang di 14 kota.\n\n## Damar Suryo — Spesialis AI\n\nMembangun sistem evaluasi untuk model bahasa sebelum itu menjadi populer. Menjaga agen kami\ntidak berbohong.\n",
+      "body": "\n# Tim\n\n## Antono — Pendiri, desain produk, insinyur\n\nDesainer produk sekaligus insinyur. 15 tahun menulis front-end, dari bank sampai satelit, dan\nmembangun evaluasi model bahasa sebelum itu populer. Menjaga agen kami tidak berbohong.\n",
       "sections": [
         {
-          "heading": "Anindya Prasetya — Pendiri dan desainer produk",
+          "heading": "Antono — Pendiri, desain produk, insinyur",
           "lines": [
             "",
-            "Sebelumnya memimpin desain di salah satu e-commerce terbesar Indonesia. Percaya bahwa",
-            "antarmuka terbaik adalah yang tidak perlu dijelaskan.",
+            "Desainer produk sekaligus insinyur. 15 tahun menulis front-end, dari bank sampai satelit, dan",
+            "membangun evaluasi model bahasa sebelum itu populer. Menjaga agen kami tidak berbohong.",
             ""
           ],
-          "text": "Sebelumnya memimpin desain di salah satu e-commerce terbesar Indonesia. Percaya bahwa\nantarmuka terbaik adalah yang tidak perlu dijelaskan."
-        },
-        {
-          "heading": "Baskara Widodo — Insinyur utama",
-          "lines": [
-            "",
-            "15 tahun menulis front-end, dari bank sampai satelit. Obsesif soal performa dan aksesibilitas.",
-            ""
-          ],
-          "text": "15 tahun menulis front-end, dari bank sampai satelit. Obsesif soal performa dan aksesibilitas."
-        },
-        {
-          "heading": "Citra Halim — Peneliti",
-          "lines": [
-            "",
-            "Antropolog yang beralih ke riset produk. Sudah mewawancarai lebih dari 900 orang di 14 kota.",
-            ""
-          ],
-          "text": "Antropolog yang beralih ke riset produk. Sudah mewawancarai lebih dari 900 orang di 14 kota."
-        },
-        {
-          "heading": "Damar Suryo — Spesialis AI",
-          "lines": [
-            "",
-            "Membangun sistem evaluasi untuk model bahasa sebelum itu menjadi populer. Menjaga agen kami",
-            "tidak berbohong.",
-            ""
-          ],
-          "text": "Membangun sistem evaluasi untuk model bahasa sebelum itu menjadi populer. Menjaga agen kami\ntidak berbohong."
+          "text": "Desainer produk sekaligus insinyur. 15 tahun menulis front-end, dari bank sampai satelit, dan\nmembangun evaluasi model bahasa sebelum itu populer. Menjaga agen kami tidak berbohong."
         }
       ]
     },
@@ -571,14 +543,14 @@
       ]
     }
   ],
-  "chunks": 44,
+  "chunks": 41,
   "sections": {
     "hero": 7,
     "layanan": 5,
     "karya": 5,
     "proses": 4,
     "harga": 5,
-    "tim": 4,
+    "tim": 1,
     "kontak": 5,
     "faq": 9
   },
