@@ -241,6 +241,13 @@ async function boot() {
     els.collapseBtn.setAttribute('aria-expanded', 'false');
   }
   if (new URLSearchParams(location.search).has('debug')) startDebugHud();
+
+  // Pages is https, and the service worker is what makes a second visit instant.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url)).catch((error) => {
+      console.warn('[sw] gagal mendaftar', error);
+    });
+  }
 }
 
 /** `?debug=1` shows the rig numbers: morphs found, mouth opening, bones bound. */

@@ -1,0 +1,84 @@
+const CACHE = 'raka-shell-v1';
+const PRECACHE = [
+  './',
+  './index.html',
+  './css/app.css',
+  './favicon.svg',
+  './manifest.webmanifest',
+  './js/main.js',
+  './js/agent.js',
+  './js/character.js',
+  './js/config.js',
+  './js/directives.js',
+  './js/kb.js',
+  './js/lipsync.js',
+  './js/local-brain.js',
+  './js/memory.js',
+  './js/preferences.js',
+  './js/projects.js',
+  './js/segmenter.js',
+  './js/stage.js',
+  './js/transport.js',
+  './js/ui.js',
+  './js/voice.js',
+  './js/core/brain-core.mjs',
+  './js/core/retrieval-core.mjs',
+  './data/knowledge.json',
+  './models/raka.glb',
+  './vendor/three/build/three.module.js',
+  './vendor/three/examples/jsm/environments/RoomEnvironment.js',
+  './vendor/three/examples/jsm/loaders/GLTFLoader.js',
+  './vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      // One missing file must not block the whole install.
+      Promise.allSettled(PRECACHE.map((path) => cache.add(path))),
+    ).then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/api/')) return;
+
+  // Navigations stay network-first so a new deploy (and its CSP nonce) is never stale.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit ?? caches.match('./'))),
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then((hit) => {
+      if (hit) return hit;
+      return fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      });
+    }),
+  );
+});
