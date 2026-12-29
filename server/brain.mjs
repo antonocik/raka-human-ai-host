@@ -25,16 +25,63 @@ export function detectLang(text) {
   return en > id ? 'en' : 'id';
 }
 
+export function normalizeDirective(kind, value) {
+  const k = String(kind).toLowerCase().trim();
+  const v = String(value).toLowerCase().trim();
+  if (k === 'emote') return EMOTES.includes(v) ? `[[emote:${v}]]` : '';
+  if (k === 'gesture') return GESTURES.includes(v) ? `[[gesture:${v}]]` : '';
+  if (k === 'action') return /^[a-z0-9:._/-]{1,80}$/.test(v) ? `[[action:${v}]]` : '';
+  return '';
+}
+
 export function sanitizeDirectives(text) {
   return text
-    .replace(/\[\[\s*(emote|gesture|action)\s*:\s*([^\]|]*?)\s*\]\]/gi, (whole, kind, value) => {
-      const v = String(value).toLowerCase().trim();
-      if (kind.toLowerCase() === 'emote') return EMOTES.includes(v) ? `[[emote:${v}]]` : '';
-      if (kind.toLowerCase() === 'gesture') return GESTURES.includes(v) ? `[[gesture:${v}]]` : '';
-      return /^[a-z0-9:._/-]{1,80}$/.test(v) ? `[[action:${v}]]` : '';
-    })
+    .replace(/\[\[\s*(emote|gesture|action)\s*:\s*([^\]|]*?)\s*\]\]/gi, (whole, kind, value) => normalizeDirective(kind, value))
     .replace(/\[\[[^\]]*$/g, '')
     .replace(/\s{2,}/g, ' ');
+}
+
+/**
+ * Streaming sanitizer. Models write directives inline with prose, and a chunk can end
+ * mid-tag, so text is held until the tag closes. Unknown vocabulary is dropped here
+ * instead of reaching the browser, which is the only place that guarantees it.
+ */
+export function createDirectiveSanitizer() {
+  let buffer = '';
+
+  const drain = (final) => {
+    let out = '';
+    for (;;) {
+      const start = buffer.indexOf('[[');
+      if (start === -1) {
+        const trailing = !final && buffer.endsWith('[') ? 1 : 0;
+        out += buffer.slice(0, buffer.length - trailing);
+        buffer = buffer.slice(buffer.length - trailing);
+        break;
+      }
+      out += buffer.slice(0, start);
+      const end = buffer.indexOf(']]', start);
+      if (end === -1) {
+        buffer = final ? '' : buffer.slice(start);
+        break;
+      }
+      const raw = buffer.slice(start + 2, end);
+      buffer = buffer.slice(end + 2);
+      const at = raw.indexOf(':');
+      if (at > 0) out += normalizeDirective(raw.slice(0, at), raw.slice(at + 1));
+    }
+    return out;
+  };
+
+  return {
+    push(chunk) {
+      buffer += chunk;
+      return drain(false);
+    },
+    flush() {
+      return drain(true);
+    },
+  };
 }
 
 export function buildPrompt({ chunks, visitor, lang }) {
@@ -392,9 +439,17 @@ export function createBrain({ index, log = () => {} }) {
           if (name === 'openai') stream = openaiStream({ baseUrl: openaiBase, apiKey: openaiKey, model: openaiModel, messages, signal: controller.signal });
           if (name === 'gemini') stream = geminiStream({ apiKey: geminiKey, model: geminiModel, messages, signal: controller.signal });
           if (name === 'ollama') stream = ollamaStream({ url: ollamaUrl, model: ollamaModel, messages, signal: controller.signal });
+          const sanitizer = createDirectiveSanitizer();
           for await (const delta of stream) {
+            const clean = sanitizer.push(delta);
+            if (!clean.trim()) continue;
             emitted = true;
-            yield { type: 'delta', value: delta, provider: name };
+            yield { type: 'delta', value: clean, provider: name };
+          }
+          const tail = sanitizer.flush();
+          if (tail.trim()) {
+            emitted = true;
+            yield { type: 'delta', value: tail, provider: name };
           }
           if (emitted) {
             yield { type: 'done' };
