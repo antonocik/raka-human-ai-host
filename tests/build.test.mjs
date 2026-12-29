@@ -31,6 +31,10 @@ test('npm run build produces a static site ready for a subpath deploy', () => {
   assert.equal(bundle.chunks, 44);
   assert.deepEqual(bundle.issues, []);
 
+  const worker = fs.readFileSync(path.join(dist, 'sw.js'), 'utf8');
+  assert.doesNotMatch(worker, /__BUILD__/);
+  assert.match(worker, /const VERSION = '[0-9a-f]+';/);
+
   const info = JSON.parse(fs.readFileSync(path.join(dist, 'build-info.json'), 'utf8'));
   assert.equal(info.chunks, 44);
   assert.ok(info.builtAt);

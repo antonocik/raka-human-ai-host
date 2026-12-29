@@ -1,4 +1,6 @@
-const CACHE = 'raka-shell-v1';
+// Replaced with the commit SHA at build time so every deploy gets a fresh cache.
+const VERSION = '__BUILD__';
+const CACHE = `raka-shell-${VERSION.startsWith('__') ? 'dev' : VERSION}`;
 const PRECACHE = [
   './',
   './index.html',
