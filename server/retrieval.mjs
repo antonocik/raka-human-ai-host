@@ -75,12 +75,24 @@ function splitSections(body) {
   return sections.map((s) => ({ ...s, text: s.lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() }));
 }
 
+export const VALID_SECTIONS = ['hero', 'layanan', 'karya', 'proses', 'harga', 'tim', 'faq', 'kontak'];
+
 export function buildIndex(dir) {
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort();
   const chunks = [];
+  const issues = [];
+  const ids = new Set();
   for (const file of files) {
     const raw = fs.readFileSync(path.join(dir, file), 'utf8');
     const { meta, body } = parseFrontMatter(raw);
+    for (const field of ['id', 'title', 'section', 'tags']) {
+      if (!meta[field]) issues.push(`${file}: front-matter "${field}" kosong`);
+    }
+    if (meta.section && !VALID_SECTIONS.includes(meta.section)) {
+      issues.push(`${file}: section "${meta.section}" tidak dikenal`);
+    }
+    if (meta.id && ids.has(meta.id)) issues.push(`${file}: id "${meta.id}" duplikat`);
+    if (meta.id) ids.add(meta.id);
     const docTitle = (/^#\s+(.*)$/m.exec(body)?.[1] ?? meta.title ?? file).trim();
     const tags = (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean);
     const sections = splitSections(body);
@@ -88,7 +100,11 @@ export function buildIndex(dir) {
       const title = section.heading || docTitle;
       const text = section.text;
       if (!text) return;
-      const tokens = tokenize(`${title} ${title} ${text} ${tags.join(' ')} ${meta.section ?? ''}`);
+      // Document tags describe the document, so only its first chunk carries them. Giving
+      // every section the full tag list lets an unrelated short section outrank the one
+      // that actually explains the topic.
+      const docTags = i === 0 ? tags.join(' ') : '';
+      const tokens = tokenize(`${title} ${title} ${text} ${docTags} ${meta.section ?? ''}`);
       chunks.push({
         id: `${meta.id ?? file}-${i}`,
         docId: meta.id ?? file,
@@ -107,7 +123,9 @@ export function buildIndex(dir) {
     for (const term of new Set(chunk.tokens)) df.set(term, (df.get(term) ?? 0) + 1);
   }
   const avgLength = chunks.reduce((sum, c) => sum + c.length, 0) / Math.max(chunks.length, 1);
-  return { chunks, df, avgLength, size: chunks.length };
+  const sections = {};
+  for (const chunk of chunks) sections[chunk.section] = (sections[chunk.section] ?? 0) + 1;
+  return { chunks, df, avgLength, size: chunks.length, sections, issues };
 }
 
 const K1 = 1.35;

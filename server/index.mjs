@@ -28,6 +28,10 @@ const MIME = {
 };
 
 const index = buildIndex(path.join(root, 'content'));
+if (index.issues.length) {
+  console.warn(`[content] ${index.issues.length} masalah:`);
+  for (const issue of index.issues) console.warn(`  - ${issue}`);
+}
 const brain = createBrain({
   index,
   log: (line) => console.log(line),
@@ -166,6 +170,8 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, {
       ok: true,
       chunks: index.size,
+      sections: index.sections,
+      contentIssues: index.issues,
       providers: brain.providers,
       uptime: Math.round(process.uptime()),
     });

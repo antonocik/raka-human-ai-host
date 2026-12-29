@@ -75,3 +75,18 @@ test('confidence rises with a better match', () => {
   const [weak] = search(index, 'agen', 1);
   assert.ok(strong.confidence > weak.confidence);
 });
+
+test('every content file passes the front-matter checks', () => {
+  assert.deepEqual(index.issues, []);
+  assert.ok(Object.keys(index.sections).length >= 8);
+});
+
+test('the expanded knowledge base answers technology and privacy questions', () => {
+  const [tech] = search(index, 'teknologi apa yang dipakai', 3);
+  assert.equal(tech.section, 'hero');
+  assert.match(tech.text, /three\.js/i);
+
+  const [privacy] = search(index, 'apakah data obrolan saya disimpan', 3);
+  assert.equal(privacy.section, 'faq');
+  assert.match(privacy.text, /localStorage|tidak disimpan/i);
+});

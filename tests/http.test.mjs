@@ -32,6 +32,8 @@ test('health reports the knowledge size and provider chain', async () => {
   assert.equal(body.ok, true);
   assert.ok(body.chunks > 20);
   assert.ok(body.providers.includes('local'));
+  assert.deepEqual(body.contentIssues, []);
+  assert.ok(body.sections.harga > 0);
 });
 
 test('chat streams server-sent events', async () => {
