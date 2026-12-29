@@ -8,9 +8,11 @@ import { pipeline, Readable } from 'node:stream';
 import { buildIndex } from './retrieval.mjs';
 import { createBrain } from './brain.mjs';
 import { Metrics } from './metrics.mjs';
+import { normalizeBase, stripBase } from './base-path.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const publicDir = path.join(root, 'public');
+const publicDir = process.env.PUBLIC_DIR ? path.resolve(root, process.env.PUBLIC_DIR) : path.join(root, 'public');
+const basePath = normalizeBase(process.env.BASE_PATH);
 const PORT = Number(process.env.PORT ?? 12000);
 
 const MIME = {
@@ -278,6 +280,18 @@ const server = http.createServer((req, res) => {
   res.setHeader('x-request-id', requestId);
   for (const [name, value] of Object.entries(SECURITY_HEADERS(nonce))) res.setHeader(name, value);
   metrics.inc('http.requests');
+
+  if (basePath !== '/' && url.pathname === '/') {
+    res.writeHead(302, { location: `${basePath}/` });
+    res.end();
+    return;
+  }
+  const routed = stripBase(url.pathname, basePath);
+  if (routed === null) {
+    sendJson(res, 404, { error: 'Not found' });
+    return;
+  }
+  url.pathname = routed;
 
   if (req.method === 'POST' && url.pathname === '/api/chat') return handleChat(req, res);
 
