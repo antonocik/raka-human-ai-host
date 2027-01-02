@@ -1,12 +1,11 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { LipSync } from './lipsync.js';
 
 const D2R = Math.PI / 180;
 const MAX_AIM = 105 * D2R;
 const clamp = THREE.MathUtils.clamp;
 
-/** Expression presets: smile weight plus a head pose the model can act out. */
+/** Expression presets: warmth weight plus a head pose the robot can act out. */
 const EMOTES = {
   neutral: { smile: 0.04, head: [0, 0, 0] },
   warm: { smile: 0.34, head: [-1, 0, 2.5] },
@@ -92,7 +91,42 @@ const IDLE_ARMS = {
   fore: [0.15, -0.86, 0.42],
 };
 
-const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+/**
+ * Rounded box from a bevelled extrusion: three.js core has no rounded box, and the bevel
+ * gives the shell an edge the room light can catch.
+ */
+function slab(width, height, depth, radius = 0.02) {
+  const r = Math.max(0.002, Math.min(radius, width / 2 - 0.002, height / 2 - 0.002));
+  const bevel = Math.max(0.002, Math.min(r, depth / 2 - 0.002));
+  const w = (width - bevel * 2) / 2;
+  const h = (height - bevel * 2) / 2;
+  const corner = Math.max(0.002, r - bevel);
+  const shape = new THREE.Shape();
+  shape.moveTo(-w + corner, -h);
+  shape.lineTo(w - corner, -h);
+  shape.quadraticCurveTo(w, -h, w, -h + corner);
+  shape.lineTo(w, h - corner);
+  shape.quadraticCurveTo(w, h, w - corner, h);
+  shape.lineTo(-w + corner, h);
+  shape.quadraticCurveTo(-w, h, -w, h - corner);
+  shape.lineTo(-w, -h + corner);
+  shape.quadraticCurveTo(-w, -h, -w + corner, -h);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.002, depth - bevel * 2),
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 16,
+  });
+  geometry.center();
+  return geometry;
+}
+
+const capsule = (radius, length) => new THREE.CapsuleGeometry(radius, length, 4, 16);
+const collar = (radius, tube) => new THREE.TorusGeometry(radius, tube, 6, 20);
+const tube = (radius, height) => new THREE.CylinderGeometry(radius, radius, height, 20);
 
 export class Character {
   constructor(stage, config) {
@@ -108,7 +142,8 @@ export class Character {
     this.restDir = {};
     this.aim = { armL: new THREE.Vector3(), armR: new THREE.Vector3(), foreL: new THREE.Vector3(), foreR: new THREE.Vector3() };
     this.aimTarget = { ...this.aim };
-    this.morphs = [];
+    this.parts = {};
+    this.materials = {};
     this.smile = 0;
     this.smileTarget = 0.05;
     this.emoteHead = new THREE.Vector3();
@@ -116,89 +151,193 @@ export class Character {
     this.lookTarget = new THREE.Vector3(0, 1.5, 3);
     this.lookCurrent = new THREE.Vector3(0, 1.5, 3);
     this.saccade = { x: 0, y: 0, next: 0 };
+    this.blink = { at: 0, until: 0 };
     this.reducedMotion = Boolean(stage.reducedMotion);
     this.ready = false;
     this.mouthPeak = 0;
   }
 
-  async load(url, onProgress) {
-    const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync(url, (event) => {
-      if (onProgress && event.total) onProgress(event.loaded / event.total);
-    });
-    const model = gltf.scene;
-    model.updateWorldMatrix(true, true);
-
-    const box = new THREE.Box3().setFromObject(model);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const scale = this.config.height / (size.y || 1);
-    model.scale.setScalar(scale);
-    model.updateWorldMatrix(true, true);
-
-    const box2 = new THREE.Box3().setFromObject(model);
-    model.position.y -= box2.min.y;
-
-    model.traverse((node) => {
-      if (node.isMesh || node.isSkinnedMesh) {
-        node.castShadow = true;
-        node.receiveShadow = false;
-        node.frustumCulled = false;
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        for (const material of materials) {
-          if (!material) continue;
-          material.envMapIntensity = 0.55;
-          if (material.map) material.map.anisotropy = 4;
-          if ('roughness' in material) material.roughness = Math.min(1, (material.roughness ?? 1) * 1.05);
-          material.needsUpdate = true;
-        }
-        if (this.config.hide?.includes(node.name)) node.visible = false;
-        if (node.morphTargetDictionary) {
-          const mouth = node.morphTargetDictionary[this.config.morphs.mouth];
-          const smile = node.morphTargetDictionary[this.config.morphs.smile];
-          if (mouth !== undefined || smile !== undefined) {
-            this.morphs.push({ mesh: node, mouth, smile });
-          }
-        }
-      }
-    });
-
-    this.model = model;
-    this.root.add(model);
-    this.root.position.set(this.config.position.x, this.config.position.y, this.config.position.z);
-    this.root.rotation.y = this.config.rotationY ?? 0;
-
-    this.bindBones();
+  /** Builds the robot from primitives. Async so `boot()` can await it like any asset load. */
+  async load(onProgress) {
+    onProgress?.(0.35);
+    this.build();
+    onProgress?.(1);
     this.ready = true;
     this.stage.onFrame((dt, elapsed, pointer) => this.update(dt, elapsed, pointer));
     return this;
   }
 
-  bindBones() {
-    const wanted = this.config.bones;
-    const found = {};
-    this.root.traverse((node) => {
-      if (!node.isBone) return;
-      const name = node.name.includes(':') ? node.name.split(':').pop() : node.name;
-      for (const [key, value] of Object.entries(wanted)) {
-        if (Array.isArray(value)) {
-          if (value.includes(name)) (found[key] ??= []).push(node);
-        } else if (name === value) {
-          found[key] = node;
-        }
-      }
-    });
-    this.bones = found;
+  build() {
+    this.model = new THREE.Group();
+    this.model.scale.setScalar((this.config.height ?? 1.8) / 1.8);
+    this.root.add(this.model);
 
-    this.root.updateWorldMatrix(true, true);
-    const tmpParent = new THREE.Quaternion();
-    const tmpPos = new THREE.Vector3();
+    this.materials = this.createMaterials();
+
+    this.bones.hips = this.joint('Hips', this.model, 0, 0.9, 0);
+    this.buildTorso();
+    this.buildLegs();
+    this.buildArms();
+    this.buildHead();
+
+    this.layout(this.stage.narrow);
+
+    this.bindRig();
+  }
+
+  createMaterials() {
+    const palette = this.config.palette ?? {};
+    // Lamps are black bodies with an emissive colour: the stage key light is far too
+    // bright for a lit colour to stay amber, and a black base leaves only the emissive
+    // plus a specular highlight, which is what makes them read as lights, not paint.
+    const lamp = (color, intensity) =>
+      new THREE.MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: intensity, roughness: 0.42, metalness: 0 });
+
+    const materials = {
+      shell: new THREE.MeshStandardMaterial({ color: palette.shell ?? '#ded8cd', metalness: 0.2, roughness: 0.55 }),
+      panel: new THREE.MeshStandardMaterial({ color: palette.panel ?? '#333a42', metalness: 0.7, roughness: 0.38 }),
+      chrome: new THREE.MeshStandardMaterial({ color: palette.chrome ?? '#a9b1ba', metalness: 1, roughness: 0.22 }),
+      visor: new THREE.MeshStandardMaterial({ color: palette.visor ?? '#07090b', metalness: 0.4, roughness: 0.24 }),
+      glow: lamp(palette.glow ?? '#ff9d2e', 1),
+      pupil: lamp('#fff1cf', 2),
+      accent: lamp(palette.glow ?? '#ff9d2e', 0.75),
+      mouth: lamp(palette.glow ?? '#ffab45', 0.6),
+    };
+    for (const material of Object.values(materials)) {
+      if ('envMapIntensity' in material) material.envMapIntensity = 0.9;
+    }
+    return materials;
+  }
+
+  joint(name, parent, x, y, z) {
+    const bone = new THREE.Bone();
+    bone.name = name;
+    bone.position.set(x, y, z);
+    parent.add(bone);
+    return bone;
+  }
+
+  mesh(geometry, material, parent, position = [0, 0, 0], rotation = [0, 0, 0]) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(position[0], position[1], position[2]);
+    mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
+    mesh.castShadow = true;
+    mesh.receiveShadow = false;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  buildTorso() {
+    const hips = this.bones.hips;
+    this.mesh(slab(0.3, 0.18, 0.22, 0.07), this.materials.shell, hips, [0, 0.015, 0]);
+
+    const spine0 = (this.bones.spine0 = this.joint('Spine', hips, 0, 0.1, 0));
+    this.mesh(tube(0.1, 0.075), this.materials.panel, spine0);
+    this.mesh(slab(0.31, 0.14, 0.23, 0.055), this.materials.shell, spine0, [0, 0.07, 0]);
+
+    const spine1 = (this.bones.spine1 = this.joint('Spine1', spine0, 0, 0.14, 0));
+    this.mesh(slab(0.335, 0.125, 0.235, 0.055), this.materials.shell, spine1, [0, 0.062, 0]);
+
+    const spine2 = (this.bones.spine2 = this.joint('Spine2', spine1, 0, 0.12, 0));
+    this.mesh(slab(0.38, 0.175, 0.25, 0.075), this.materials.shell, spine2, [0, 0.05, 0]);
+    this.mesh(slab(0.22, 0.15, 0.07, 0.035), this.materials.panel, spine2, [0, 0.04, -0.13]);
+    this.mesh(collar(0.052, 0.012), this.materials.accent, spine2, [0, 0.05, 0.126]);
+    this.mesh(new THREE.CircleGeometry(0.042, 24), this.materials.accent, spine2, [0, 0.05, 0.1255]);
+    this.mesh(tube(0.088, 0.04), this.materials.panel, spine2, [0, 0.14, 0]);
+
+    const neck = (this.bones.neck = this.joint('Neck', spine2, 0, 0.16, 0));
+    this.mesh(tube(0.042, 0.1), this.materials.chrome, neck, [0, 0.05, 0]);
+    this.mesh(tube(0.05, 0.028), this.materials.panel, neck, [0, 0.014, 0]);
+
+    this.bones.head = this.joint('Head', neck, 0, 0.14, 0);
+  }
+
+  buildLegs() {
+    for (const side of ['L', 'R']) {
+      const sign = side === 'L' ? 1 : -1;
+      const name = side === 'L' ? 'Left' : 'Right';
+
+      const thigh = this.joint(`${name}UpLeg`, this.bones.hips, sign * 0.085, 0, 0);
+      this.bones[`leg${side}`] = thigh;
+      this.mesh(capsule(0.058, 0.26), this.materials.shell, thigh, [0, -0.19, 0]);
+      this.mesh(tube(0.062, 0.05), this.materials.panel, thigh, [0, -0.375, 0]);
+
+      const shin = this.joint(`${name}Leg`, thigh, 0, -0.38, 0);
+      this.bones[`shin${side}`] = shin;
+      this.mesh(capsule(0.05, 0.31), this.materials.shell, shin, [0, -0.205, 0]);
+
+      const foot = this.joint(`${name}Foot`, shin, 0, -0.41, 0);
+      this.bones[`foot${side}`] = foot;
+      this.mesh(tube(0.054, 0.035), this.materials.chrome, shin, [0, -0.395, 0]);
+      this.mesh(slab(0.14, 0.11, 0.26, 0.04), this.materials.shell, foot, [0, -0.055, 0.045]);
+      this.mesh(slab(0.105, 0.04, 0.06, 0.015), this.materials.panel, foot, [0, -0.075, 0.16]);
+    }
+  }
+
+  buildArms() {
+    for (const side of ['L', 'R']) {
+      const sign = side === 'L' ? 1 : -1;
+      const name = side === 'L' ? 'Left' : 'Right';
+
+      const shoulder = this.joint(`${name}Shoulder`, this.bones.spine2, sign * 0.17, 0.04, 0);
+      this.bones[`shoulder${side}`] = shoulder;
+      this.mesh(slab(0.135, 0.115, 0.18, 0.05), this.materials.shell, shoulder, [sign * 0.045, 0.005, 0]);
+      this.mesh(tube(0.05, 0.035), this.materials.chrome, shoulder, [sign * 0.09, -0.045, 0], [0, 0, Math.PI / 2]);
+
+      const arm = this.joint(`${name}Arm`, shoulder, sign * 0.1, -0.02, 0);
+      this.bones[`arm${side}`] = arm;
+      this.mesh(capsule(0.048, 0.2), this.materials.shell, arm, [0, -0.14, 0]);
+      this.mesh(tube(0.05, 0.018), this.materials.accent, arm, [0, -0.06, 0]);
+      this.mesh(tube(0.052, 0.04), this.materials.chrome, arm, [0, -0.285, 0]);
+
+      const forearm = this.joint(`${name}ForeArm`, arm, 0, -0.29, 0);
+      this.bones[`foreArm${side}`] = forearm;
+      this.mesh(capsule(0.043, 0.17), this.materials.shell, forearm, [0, -0.128, 0]);
+      this.mesh(tube(0.047, 0.03), this.materials.chrome, forearm, [0, -0.252, 0]);
+
+      const hand = this.joint(`${name}Hand`, forearm, 0, -0.265, 0);
+      this.bones[`hand${side}`] = hand;
+      this.mesh(slab(0.088, 0.085, 0.062, 0.026), this.materials.panel, hand, [0, -0.045, 0]);
+      this.mesh(slab(0.07, 0.05, 0.05, 0.016), this.materials.panel, hand, [0, -0.108, 0.004]);
+      this.mesh(capsule(0.018, 0.03), this.materials.panel, hand, [sign * 0.05, -0.04, 0.012], [0, 0, sign * 0.5]);
+    }
+  }
+
+  buildHead() {
+    const head = this.bones.head;
+    this.mesh(slab(0.29, 0.25, 0.26, 0.085), this.materials.shell, head, [0, 0.075, 0]);
+    this.mesh(slab(0.185, 0.05, 0.21, 0.028), this.materials.panel, head, [0, -0.035, 0.005]);
+    this.mesh(slab(0.235, 0.13, 0.06, 0.05), this.materials.visor, head, [0, 0.072, 0.105]);
+
+    const eyes = (this.parts.eyes = new THREE.Group());
+    eyes.position.set(0, 0.098, 0.13);
+    head.add(eyes);
+    const pupils = (this.parts.pupils = new THREE.Group());
+    eyes.add(pupils);
+    for (const sign of [1, -1]) {
+      this.mesh(slab(0.054, 0.038, 0.014, 0.015), this.materials.glow, eyes, [sign * 0.058, 0, 0]);
+      this.mesh(slab(0.022, 0.022, 0.012, 0.01), this.materials.pupil, pupils, [sign * 0.058, 0, 0.008]);
+    }
+
+    this.parts.mouth = this.mesh(slab(0.1, 0.018, 0.014, 0.008), this.materials.mouth, head, [0, 0.033, 0.131]);
+
+    for (const sign of [1, -1]) {
+      this.mesh(tube(0.052, 0.042), this.materials.panel, head, [sign * 0.145, 0.068, 0.004], [0, 0, Math.PI / 2]);
+      this.mesh(collar(0.05, 0.009), this.materials.accent, head, [sign * 0.166, 0.068, 0.004], [0, Math.PI / 2, 0]);
+    }
+
+    this.mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.02, 16), this.materials.panel, head, [0, 0.197, -0.03]);
+    this.mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.1, 10), this.materials.chrome, head, [0, 0.245, -0.03]);
+    this.mesh(new THREE.SphereGeometry(0.021, 16, 12), this.materials.accent, head, [0, 0.298, -0.03]);
+  }
+
+  /** Captures the rest pose that the gesture maths rotates away from. */
+  bindRig() {
+    this.model.updateWorldMatrix(true, true);
+    const worldQuat = new THREE.Quaternion();
     for (const [key, bone] of Object.entries(this.bones)) {
-      if (Array.isArray(bone)) {
-        bone.forEach((b, i) => this.captureBone(`${key}${i}`, b, tmpParent, tmpPos));
-        continue;
-      }
-      this.captureBone(key, bone, tmpParent, tmpPos);
+      this.restQ[key] = bone.quaternion.clone();
+      this.parentQuat[key] = bone.parent.getWorldQuaternion(worldQuat).clone();
     }
 
     // Direction each arm segment points at rest, so we can aim it anywhere later.
@@ -229,13 +368,6 @@ export class Character {
     for (const key of Object.keys(this.aim)) this.aim[key].copy(this.aimTarget[key]);
   }
 
-  captureBone(key, bone, tmpParent, tmpPos) {
-    this.restQ[key] = bone.quaternion.clone();
-    this.parentQuat[key] = bone.parent.getWorldQuaternion(tmpParent).clone();
-    bone.getWorldPosition(tmpPos);
-    this.bones[key] = bone;
-  }
-
   /**
    * Point a limb at a world-space direction. The delta is expressed on top of the rest
    * pose, and `parentDelta` cancels out whatever the parent limb already rotated by so
@@ -263,9 +395,10 @@ export class Character {
     bone.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * D2R, y * D2R, z * D2R, 'YXZ')));
   }
 
-  /** Desktop keeps him clear of the chat dock; on narrow screens he stands centred. */
+  /** Desktop keeps the robot clear of the chat dock; on narrow screens it stands centred. */
   layout(narrow) {
-    this.root.position.x = narrow ? 0 : this.config.position.x;
+    const { position } = this.config;
+    this.root.position.set(narrow ? 0 : position.x, position.y, position.z);
     this.root.rotation.y = narrow ? 0 : (this.config.rotationY ?? 0);
   }
 
@@ -304,7 +437,7 @@ export class Character {
     if (!this.bones.head) return null;
     const pos = new THREE.Vector3();
     this.bones.head.getWorldPosition(pos);
-    pos.y += 0.16;
+    pos.y += 0.28;
     return this.toScreen(pos);
   }
 
@@ -397,10 +530,7 @@ export class Character {
       this.aim[key].lerp(this.aimTarget[key], smooth).normalize();
     }
 
-    for (const [key, bone] of Object.entries(this.bones)) {
-      if (Array.isArray(bone)) continue;
-      bone.quaternion.copy(this.restQ[key]);
-    }
+    for (const [key, bone] of Object.entries(this.bones)) bone.quaternion.copy(this.restQ[key]);
 
     const deltaArmL = this.aimBone('armL', this.aim.armL);
     const deltaArmR = this.aimBone('armR', this.aim.armR);
@@ -443,23 +573,40 @@ export class Character {
       this.saccade.y = (Math.random() - 0.5) * 0.1;
       this.saccade.next = now + 900 + Math.random() * 2200;
     }
-    const yawPitch = this.gazeAngles();
-    const yaw = yawPitch.yaw;
-    const pitch = yawPitch.pitch;
+    const { yaw, pitch } = this.gazeAngles();
     this.rotate('neck', 1 + pitch * 14, yaw * 12, 0);
-    this.rotate('head', headX + pitch * 24, headY + yaw * 30 + this.saccade.x * 8, headZ + this.saccade.y * 8);
-    if (this.bones.eyeL) this.rotate('eyeL', pitch * 14 + this.saccade.y * 12, yaw * 20 + this.saccade.x * 16, 0);
-    if (this.bones.eyeR) this.rotate('eyeR', pitch * 14 + this.saccade.y * 12, yaw * 20 + this.saccade.x * 16, 0);
+    this.rotate('head', headX + pitch * 24, headY + yaw * 30, headZ);
 
-    // Mouth
+    // Pupils slide across the visor instead of rotating, which is what reads as "looking".
+    if (this.parts.pupils) {
+      const targetX = clamp(yaw * 0.03 + this.saccade.x * 0.03, -0.014, 0.014);
+      const targetY = clamp(-pitch * 0.02 + this.saccade.y * 0.03, -0.008, 0.008);
+      const follow = 1 - Math.exp(-dt * 14);
+      this.parts.pupils.position.x += (targetX - this.parts.pupils.position.x) * follow;
+      this.parts.pupils.position.y += (targetY - this.parts.pupils.position.y) * follow;
+    }
+
+    // Mouth: a glowing bar that opens with the lip-sync spring.
     const open = this.lipsync.update(dt);
     if (open > this.mouthPeak) this.mouthPeak = open;
-    const smile = this.smileTarget;
-    this.smile += (smile - this.smile) * (1 - Math.exp(-dt * 6));
-    for (const entry of this.morphs) {
-      if (entry.mouth !== undefined) entry.mesh.morphTargetInfluences[entry.mouth] = clamp(open * 1.15, 0, 1);
-      if (entry.smile !== undefined) entry.mesh.morphTargetInfluences[entry.smile] = clamp(this.smile + open * 0.08, 0, 1);
+    this.smile += (this.smileTarget - this.smile) * (1 - Math.exp(-dt * 6));
+
+    if (!this.reducedMotion) {
+      if (now > this.blink.at) {
+        this.blink.at = now + 2200 + Math.random() * 2600;
+        this.blink.until = now + 140;
+      }
     }
+    const blinked = now < this.blink.until ? Math.sin(Math.PI * ((this.blink.until - now) / 140)) : 0;
+    if (this.parts.eyes) {
+      this.parts.eyes.scale.y = Math.max(0.1, (1 - blinked * 0.9) * (1 - this.smile * 0.22));
+    }
+    if (this.parts.mouth) {
+      this.parts.mouth.scale.set(0.88 + this.smile * 0.3 + open * 0.12, 0.5 + clamp(open, 0, 1.2) * 1.7, 1);
+    }
+    this.materials.mouth.emissiveIntensity = 0.6 + clamp(open, 0, 1.2) * 1.7;
+    this.materials.glow.emissiveIntensity = 1 + this.smile * 0.9;
+    this.materials.accent.emissiveIntensity = 0.75 + this.lipsync.energy * 1.2;
 
     this.root.position.y = this.config.position.y + (this.reducedMotion ? 0 : Math.sin(elapsed * 1.35) * 0.004);
   }

@@ -161,8 +161,8 @@ async function boot() {
     character = new Character(stage, config.character);
     stage.onResize = () => character.layout(stage.narrow);
     ui.character = character;
-    setProgress(0.08, 'memuat karakter 3D…');
-    await character.load(config.character.model, (ratio) => setProgress(0.08 + ratio * 0.88, `memuat karakter 3D… ${Math.round(ratio * 100)}%`));
+    setProgress(0.08, 'merakit robot…');
+    await character.load((ratio) => setProgress(0.08 + ratio * 0.88, `merakit robot… ${Math.round(ratio * 100)}%`));
     setProgress(1, 'siap');
   } catch (error) {
     console.warn('[stage] 3D tidak tersedia', error);
@@ -270,7 +270,7 @@ async function boot() {
   }
 }
 
-/** `?debug=1` shows the rig numbers: morphs found, mouth opening, bones bound. */
+/** `?debug=1` shows the rig numbers: joints bound, mouth opening, warmth. */
 function startDebugHud() {
   const hud = document.createElement('pre');
   hud.style.cssText = 'position:fixed;left:8px;top:8px;z-index:999;margin:0;padding:8px 10px;background:rgba(0,0,0,.72);color:#8f8;font:11px/1.5 ui-monospace,monospace;border-radius:6px;pointer-events:none';
@@ -278,8 +278,7 @@ function startDebugHud() {
   setInterval(() => {
     if (!character) return;
     hud.textContent = [
-      `bones   ${Object.keys(character.bones).length}`,
-      `morphs  ${character.morphs.length} (${character.morphs[0] ? Object.keys(character.morphs[0].mesh.morphTargetDictionary).join(',') : 'none'})`,
+      `joints  ${Object.keys(character.bones).length}`,
       `mouth   ${(character.lipsync.open ?? 0).toFixed(2)} (peak ${(character.mouthPeak ?? 0).toFixed(2)})`,
       `smile   ${character.smile.toFixed(2)}`,
       `speaking ${character.speaking}`,

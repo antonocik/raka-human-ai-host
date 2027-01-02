@@ -1,7 +1,7 @@
 // Replaced with the commit SHA at build time so every deploy gets a fresh cache.
 const VERSION = '__BUILD__';
 // Dev builds have no build id, so the tag is bumped by hand whenever the shell changes.
-const CACHE = `raka-shell-${VERSION.startsWith('__') ? 'dev2' : VERSION}`;
+const CACHE = `raka-shell-${VERSION.startsWith('__') ? 'dev3' : VERSION}`;
 const PRECACHE = [
   './',
   './index.html',
@@ -27,11 +27,8 @@ const PRECACHE = [
   './js/core/brain-core.mjs',
   './js/core/retrieval-core.mjs',
   './data/knowledge.json',
-  './models/raka.glb?v=2',
   './vendor/three/build/three.module.js',
   './vendor/three/examples/jsm/environments/RoomEnvironment.js',
-  './vendor/three/examples/jsm/loaders/GLTFLoader.js',
-  './vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
 ];
 
 self.addEventListener('install', (event) => {

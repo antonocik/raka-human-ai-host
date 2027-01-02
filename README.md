@@ -1,10 +1,10 @@
 # Raka — pemandu 3D untuk Sagara Studio
 
-Situs agen AI 3D dengan karakter manusia: Raka berdiri di halaman, bicara, berkedip, mengikuti kursor, dan menjawab pertanyaan dari basis pengetahuan studio — dengan sumber yang bisa diklik.
+Situs agen AI 3D dengan karakter robot: Raka berdiri di halaman, bicara, berkedip, mengikuti kursor, dan menjawab pertanyaan dari basis pengetahuan studio — dengan sumber yang bisa diklik.
 
 ![Pratinjau](docs/preview.png)
 
-Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://github.com/antonocik/ronie-3d-ai-website-agent), dengan karakter manusia alih-alih robot, lip-sync yang benar-benar tersinkron, dan otak yang mengambil jawaban dari dokumen studio alih-alih mengarang.
+Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://github.com/antonocik/ronie-3d-ai-website-agent): robot dirakit dari geometri three.js dengan 20 sendi bernama, lip-sync yang benar-benar tersinkron, dan otak yang mengambil jawaban dari dokumen studio alih-alih mengarang.
 
 ---
 
@@ -12,12 +12,12 @@ Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://gith
 
 | Kemampuan | Cara kerjanya |
 | --- | --- |
-| **Bicara dengan lip-sync** | Fonem kasar diturunkan dari teks (vokal, plosif, jeda tanda baca) menjadi timeline; `mouthOpen` di-drive pegas kritis. Saat suara aktif, timeline di-anchor ulang ke `onboundary` per kata. |
-| **Mengikuti kursor** | Leher, kepala, dan tulang mata di-aim ke titik 3D hasil unproject kursor, dengan batas sudut supaya tidak pernah "keluar" dari tubuh. |
+| **Bicara dengan lip-sync** | Fonem kasar diturunkan dari teks (vokal, plosif, jeda tanda baca) menjadi timeline; tinggi mulut bercahaya di-drive pegas kritis. Saat suara aktif, timeline di-anchor ulang ke `onboundary` per kata. |
+| **Mengikuti kursor** | Leher dan kepala di-aim ke titik 3D hasil unproject kursor, lalu pupil bergeser di dalam visor — dengan batas sudut supaya tidak pernah "keluar" dari tubuh. |
 | **Menjawab dari dokumen** | Retrieval BM25 (k1 1.35, b 0.72) + boost sinonim per seksi. Jawaban hanya dari potongan yang cocok, dan selalu menyertakan sumber. |
 | **Mengaku tidak tahu** | Jika skor teratas di bawah ambang, Raka menolak menjawab dan menawarkan kanal kontak. Tidak ada angka karangan. |
 | **Menunjuk halaman** | Direktif `[[action:highlight:harga]]` menggulir dan menyorot seksi yang relevan. `[[action:card:segara]]` memunculkan kartu proyek. |
-| **Emosi** | `[[emote:warm]]` menggerakkan morph senyum, kelopak mata, dan pose bahu. |
+| **Emosi** | `[[emote:warm]]` menyempitkan mata, menaikkan nyala lampu, dan mengubah pose kepala. |
 | **Ingat pengunjung** | Nama, bahasa, dan topik disimpan di `localStorage`, dipakai untuk sapaan kedua. |
 | **Bisa diganti otaknya** | Tanpa API key → otak lokal deterministik. Dengan key → OpenAI/Anthropic/DeepSeek, dengan grounding yang sama. |
 | **Lanjutan percakapan** | Pertanyaan pendek seperti "kalau yang agen AI?" memakai pertanyaan sebelumnya untuk pencarian, tanpa mengubah kata-kata pengunjung. |
@@ -29,15 +29,15 @@ Dibangun sebagai jawaban atas [antonocik/ronie-3d-ai-website-agent](https://gith
 
 | Aspek | Ronie (referensi) | Raka |
 | --- | --- | --- |
-| Karakter | Robot primitif dari geometri | Model manusia (Ready Player Me) dengan 2 morph target, 63 tulang, aksesori |
+| Karakter | Robot primitif tanpa sendi bernama | Robot dari geometri dengan 20 sendi bernama, visor, mata dan mulut bercahaya, gerak per sendi |
 | Lip-sync | Skala Y acak saat audio diputar | Timeline fonem + pegas kritis + sinkronisasi `onboundary`; teruji unit |
-| Pengetahuan | Satu system prompt panjang | 38 chunk bertanda seksi, BM25, boost seksi, ekstraksi kalimat |
+| Pengetahuan | Satu system prompt panjang | 41 chunk bertanda seksi, BM25, boost seksi, ekstraksi kalimat |
 | Sumber jawaban | Tidak ada | Chip sumber yang bisa diklik ke seksi asal |
 | Ketidakpastian | Mengarang | Ambang skor → penolakan eksplisit |
 | Bahasa | Inggris | Indonesia + Inggris, terdeteksi otomatis dan diingat |
 | Aksi | Teks saja | Highlight seksi, kartu proyek, mailto, buka karya |
 | Tata letak | Kanvas penuh | Komposisi dua kolom yang sadar ruang chat, plus tata letak ponsel |
-| Pengujian | Tidak ada | 101 tes (`node --test`), tanpa dependensi |
+| Pengujian | Tidak ada | 105 tes (`node --test`), tanpa dependensi |
 
 ## Menjalankan
 
@@ -147,17 +147,17 @@ public/
     core/            retrieval-core + brain-core (dipakai server dan browser)
     sw.js            cache app shell
     main.js          perakitan
-tests/               101 tes node:test
+tests/               105 tes node:test
 ```
 
 ## Cara lip-sync bekerja
 
 1. `buildTimeline(teks)` memecah teks per kata, memperkirakan bukaan dari vokal (`a` 0.95, `i` 0.72, `u` 0.6, `m` 0.02), menyisipkan glottal untuk plosif, dan jeda untuk `,` `.` `?`.
 2. `LipSync.update(dt)` mencari segmen pada waktu sekarang, mengalikan bukaan dengan kurva `sin` supaya mulut menutup di akhir suku kata, lalu menjalankan pegas kritis (k 320, ζ 0.85).
-3. `Character` menulis nilai itu ke `mouthOpen` di kelima mesh yang punya morph (head, teeth, beard, mata), dan menambah sedikit `mouthSmile` saat emote hangat.
+3. `Character` memakai nilai itu untuk tinggi dan nyala mulut bercahaya di visor, menyempitkan mata saat emote hangat, dan menggerakkan pupil mengikuti kursor.
 4. Kalau TTS tersedia, `SpeechSynthesisUtterance.onboundary` memanggil `syncToChar(index)`, sehingga mulut mengikuti kata yang benar-benar diucapkan mesin suara.
 
-`?debug=1` menampilkan HUD: jumlah tulang, morph yang ditemukan, bukaan mulut, dan puncaknya.
+`?debug=1` menampilkan HUD: jumlah sendi, bukaan mulut, dan puncaknya.
 
 ## Basis pengetahuan
 
@@ -231,4 +231,4 @@ Parser menahannya sampai tag tertutup, jadi tidak pernah bocor ke layar walaupun
 
 ## Lisensi dan kredit
 
-Kode: MIT. Model 3D: Ready Player Me (lisensi RPM). three.js: MIT.
+Kode: MIT. Robot Raka dirakit dari geometri three.js di dalam repo ini. three.js: MIT.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T07:21:18.086Z",
+  "generatedAt": "2027-01-02T10:12:22.028Z",
   "docs": [
     {
       "file": "01-profil.md",
@@ -131,7 +131,7 @@
         "section": "karya",
         "tags": "karya, portofolio, proyek, klien, studi kasus, work, portfolio, project"
       },
-      "body": "\n# Karya pilihan\n\n## Segara — aplikasi nelayan\n\nAplikasi cuaca laut dan harga ikan untuk 8.000 nelayan di Jawa Timur. Kami merancang ulang\nalurnya supaya bisa dipakai dengan satu tangan di atas perahu, dengan teks besar dan ikon\ncuaca yang jelas. Hasil: waktu unggah hasil tangkapan turun 38%.\n\n## Bumi — dasbor karbon\n\nDasbor emisi untuk perusahaan manufaktur. Masalahnya bukan data, tapi kepercayaan. Kami\nmembuat setiap angka bisa diklik sampai ke sumbernya. Dipakai 14 pabrik, dipuji auditor\nkarena jejak buktinya rapi.\n\n## Loka — agen suara untuk klinik\n\nAgen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadwal, dan\nmemesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan\nringkasan yang rapi.\n\n## Raka — pemandu 3D\n\nKarakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya\nwajah, suara, dan gerak tubuh tanpa biaya per menit.\n\n## Nusa — aplikasi koperasi\n\nPencatatan simpan pinjam untuk 60 koperasi desa. Bekerja luring, sinkron saat ada sinyal.\n",
+      "body": "\n# Karya pilihan\n\n## Segara — aplikasi nelayan\n\nAplikasi cuaca laut dan harga ikan untuk 8.000 nelayan di Jawa Timur. Kami merancang ulang\nalurnya supaya bisa dipakai dengan satu tangan di atas perahu, dengan teks besar dan ikon\ncuaca yang jelas. Hasil: waktu unggah hasil tangkapan turun 38%.\n\n## Bumi — dasbor karbon\n\nDasbor emisi untuk perusahaan manufaktur. Masalahnya bukan data, tapi kepercayaan. Kami\nmembuat setiap angka bisa diklik sampai ke sumbernya. Dipakai 14 pabrik, dipuji auditor\nkarena jejak buktinya rapi.\n\n## Loka — agen suara untuk klinik\n\nAgen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadwal, dan\nmemesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan\nringkasan yang rapi.\n\n## Raka — robot pemandu 3D\n\nRobot 3D yang Anda ajak bicara sekarang. Dirakit dari geometri three.js, bukan dari berkas\nmodel, sebagai bukti bahwa agen bisa punya mata, suara, dan gerak tubuh tanpa biaya per menit.\n\n## Nusa — aplikasi koperasi\n\nPencatatan simpan pinjam untuk 60 koperasi desa. Bekerja luring, sinkron saat ada sinyal.\n",
       "sections": [
         {
           "heading": "Segara — aplikasi nelayan",
@@ -167,14 +167,14 @@
           "text": "Agen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadwal, dan\nmemesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan\nringkasan yang rapi."
         },
         {
-          "heading": "Raka — pemandu 3D",
+          "heading": "Raka — robot pemandu 3D",
           "lines": [
             "",
-            "Karakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya",
-            "wajah, suara, dan gerak tubuh tanpa biaya per menit.",
+            "Robot 3D yang Anda ajak bicara sekarang. Dirakit dari geometri three.js, bukan dari berkas",
+            "model, sebagai bukti bahwa agen bisa punya mata, suara, dan gerak tubuh tanpa biaya per menit.",
             ""
           ],
-          "text": "Karakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya\nwajah, suara, dan gerak tubuh tanpa biaya per menit."
+          "text": "Robot 3D yang Anda ajak bicara sekarang. Dirakit dari geometri three.js, bukan dari berkas\nmodel, sebagai bukti bahwa agen bisa punya mata, suara, dan gerak tubuh tanpa biaya per menit."
         },
         {
           "heading": "Nusa — aplikasi koperasi",
@@ -461,19 +461,19 @@
         "section": "hero",
         "tags": "teknologi, stack, teknis, webgl, threejs, ai, model, performa, kecepatan, arsitektur"
       },
-      "body": "\n# Teknologi yang kami pakai\n\nRaka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan\ntanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES\nyang dimuat langsung oleh browser.\n\n## Dari mana jawaban Raka berasal?\n\nJawaban diambil dari dokumen studio dengan pencarian BM25, lalu dirakit menjadi kalimat.\nKalau tidak ada potongan yang cukup relevan, Raka menolak menjawab alih-alih mengarang.\nModel bahasa hanya dipakai kalau kuncinya tersedia; semua jalur tetap memakai retrieval dan\nguardrail yang sama.\n\n## Apakah bisa dipasang di situs lain?\n\nBisa. Karakter, panel obrolan, dan protokol direktif dipisahkan sebagai modul, jadi bagian\n3D dapat dipakai ulang di halaman lain. Kami menyesuaikan pengetahuan, suara, dan gerak\ntubuhnya untuk merek Anda.\n",
+      "body": "\n# Teknologi yang kami pakai\n\nRaka adalah robot 3D yang dirakit dari geometri primitif three.js dan dirender lewat WebGL,\ntanpa bundler, tanpa berkas model, dan tanpa dependensi runtime. Seluruh halaman ini satu\nberkas HTML, satu stylesheet, dan modul ES yang dimuat langsung oleh browser.\n\n## Dari mana jawaban Raka berasal?\n\nJawaban diambil dari dokumen studio dengan pencarian BM25, lalu dirakit menjadi kalimat.\nKalau tidak ada potongan yang cukup relevan, Raka menolak menjawab alih-alih mengarang.\nModel bahasa hanya dipakai kalau kuncinya tersedia; semua jalur tetap memakai retrieval dan\nguardrail yang sama.\n\n## Apakah bisa dipasang di situs lain?\n\nBisa. Karakter, panel obrolan, dan protokol direktif dipisahkan sebagai modul, jadi bagian\n3D dapat dipakai ulang di halaman lain. Kami menyesuaikan pengetahuan, suara, dan gerak\ntubuhnya untuk merek Anda.\n",
       "sections": [
         {
           "heading": "",
           "lines": [
             "",
             "",
-            "Raka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan",
-            "tanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES",
-            "yang dimuat langsung oleh browser.",
+            "Raka adalah robot 3D yang dirakit dari geometri primitif three.js dan dirender lewat WebGL,",
+            "tanpa bundler, tanpa berkas model, dan tanpa dependensi runtime. Seluruh halaman ini satu",
+            "berkas HTML, satu stylesheet, dan modul ES yang dimuat langsung oleh browser.",
             ""
           ],
-          "text": "Raka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan\ntanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES\nyang dimuat langsung oleh browser."
+          "text": "Raka adalah robot 3D yang dirakit dari geometri primitif three.js dan dirender lewat WebGL,\ntanpa bundler, tanpa berkas model, dan tanpa dependensi runtime. Seluruh halaman ini satu\nberkas HTML, satu stylesheet, dan modul ES yang dimuat langsung oleh browser."
         },
         {
           "heading": "Dari mana jawaban Raka berasal?",
