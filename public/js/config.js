@@ -10,39 +10,27 @@ export const config = {
   transport: 'auto',
 
   character: {
-    // `?v=` escapes browsers that cached the old model as immutable; the server now revalidates.
-    model: 'models/raka.glb?v=2',
+    // The robot is assembled from three.js primitives at runtime, so there is no model to load.
     height: 1.8,
     // Where the character stands inside the stage, in metres.
     position: { x: -0.58, y: 0, z: 0 },
     rotationY: -0.16,
-    // Hide props that fight the brand (hat, beard) — the model ships with them.
-    hide: ['Wolf3D_Beard'],
-    morphs: { mouth: 'mouthOpen', smile: 'mouthSmile' },
-    bones: {
-      hips: 'Hips',
-      spine: ['Spine', 'Spine1', 'Spine2'],
-      neck: 'Neck',
-      head: 'Head',
-      eyeL: 'LeftEye',
-      eyeR: 'RightEye',
-      armL: 'LeftArm',
-      armR: 'RightArm',
-      foreArmL: 'LeftForeArm',
-      foreArmR: 'RightForeArm',
-      handL: 'LeftHand',
-      handR: 'RightHand',
-      shoulderL: 'LeftShoulder',
-      shoulderR: 'RightShoulder',
-      legL: 'LeftUpLeg',
-      legR: 'RightUpLeg',
+    // Shell, joints, visor, and the amber light in the eyes, mouth and chest.
+    palette: {
+      shell: '#ded8cd',
+      panel: '#333a42',
+      chrome: '#a9b1ba',
+      visor: '#07090b',
+      glow: '#ff9d2e',
     },
   },
 
   stage: {
-    camera: { fov: 30, position: [0, 1.12, 4.15], target: [0, 1.0, 0] },
+    // `fitHalfWidth` is the world half-width the stage must show, so a tall window
+    // backs the camera off instead of cropping the robot's arms.
+    camera: { fov: 30, position: [0, 1.12, 4.15], target: [0, 1.0, 0], fitHalfWidth: 0.98 },
     // Portrait framing for narrow screens.
-    cameraMobile: { fov: 32, position: [0, 1.12, 4.0], target: [0, 1.0, 0] },
+    cameraMobile: { fov: 32, position: [0, 1.12, 4.0], target: [0, 1.0, 0], fitHalfWidth: 0.7 },
     exposure: 1.12,
     shadows: true,
   },

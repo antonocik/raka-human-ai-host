@@ -99,6 +99,15 @@ export class Stage {
     this.baseCameraPos.set(...framing.position);
     this.cameraTarget.set(...framing.target);
     this.camera.updateProjectionMatrix();
+    // A tall or narrow stage crops the character's arms, so back the camera off until
+    // `fitHalfWidth` metres are visible. Wide stages keep the configured distance.
+    const halfFov = (framing.fov * Math.PI) / 360;
+    const needed = (framing.fitHalfWidth ?? 0) / (Math.tan(halfFov) * this.camera.aspect);
+    const distance = this.cameraTarget.distanceTo(this.baseCameraPos);
+    if (needed > distance) {
+      const dir = this.baseCameraPos.clone().sub(this.cameraTarget).normalize();
+      this.baseCameraPos.copy(this.cameraTarget).addScaledVector(dir, needed);
+    }
     this.camera.position.copy(this.baseCameraPos);
     this.camera.lookAt(this.cameraTarget);
   }

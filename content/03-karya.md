@@ -25,10 +25,10 @@ Agen suara berbahasa Indonesia yang menjawab telepon klinik gigi, memeriksa jadw
 memesan slot. Menangani 71% panggilan tanpa operator, dan menyerahkan sisanya dengan
 ringkasan yang rapi.
 
-## Raka — pemandu 3D
+## Raka — robot pemandu 3D
 
-Karakter 3D yang Anda ajak bicara sekarang. Dibuat sebagai bukti bahwa agen bisa punya
-wajah, suara, dan gerak tubuh tanpa biaya per menit.
+Robot 3D yang Anda ajak bicara sekarang. Dirakit dari geometri three.js, bukan dari berkas
+model, sebagai bukti bahwa agen bisa punya mata, suara, dan gerak tubuh tanpa biaya per menit.
 
 ## Nusa — aplikasi koperasi
 

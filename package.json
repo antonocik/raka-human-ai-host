@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Raka \u2014 a human 3D AI host for any website. Real lip-sync, grounded answers, actions on the page, visitor memory. three.js, zero dependencies, zero build step.",
+  "description": "Raka \u2014 a robot 3D AI host for any website. Real lip-sync, grounded answers, actions on the page, visitor memory. three.js, zero dependencies, zero build step.",
   "scripts": {
     "start": "node server/index.mjs",
     "dev": "node --watch server/index.mjs",

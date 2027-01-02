@@ -7,9 +7,9 @@ tags: teknologi, stack, teknis, webgl, threejs, ai, model, performa, kecepatan, 
 
 # Teknologi yang kami pakai
 
-Raka adalah karakter Ready Player Me yang dirender three.js lewat WebGL, tanpa bundler dan
-tanpa dependensi runtime. Seluruh halaman ini satu berkas HTML, satu stylesheet, dan modul ES
-yang dimuat langsung oleh browser.
+Raka adalah robot 3D yang dirakit dari geometri primitif three.js dan dirender lewat WebGL,
+tanpa bundler, tanpa berkas model, dan tanpa dependensi runtime. Seluruh halaman ini satu
+berkas HTML, satu stylesheet, dan modul ES yang dimuat langsung oleh browser.
 
 ## Dari mana jawaban Raka berasal?
 

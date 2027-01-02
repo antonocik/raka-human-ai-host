@@ -17,7 +17,6 @@ test('npm run build produces a static site ready for a subpath deploy', () => {
     'js/core/retrieval-core.mjs',
     'css/app.css',
     'data/knowledge.json',
-    'models/raka.glb',
     'vendor/three/build/three.module.js',
     'build-info.json',
   ]) {

@@ -4,13 +4,15 @@ Repository knowledge for future agent sessions. Read this before editing.
 
 ## What this project is
 
-A single-page marketing site for a fictional design studio (Sagara Studio) with a 3D human agent ("Raka") embedded in the hero. The agent streams answers over SSE, speaks with lip-sync, and drives page actions through inline directives.
+A single-page marketing site for a fictional design studio (Sagara Studio) with a 3D robot host ("Raka") embedded in the hero. The agent streams answers over SSE, speaks with lip-sync, and drives page actions through inline directives.
+
+The robot is built from three.js primitives at runtime (`public/js/character.js`). There is no model file: no GLB, no loader, nothing to download before the first frame.
 
 ## Commands
 
 ```bash
 npm start                 # dev server on :12000 (PORT env overrides)
-npm test                  # node --test tests/*.test.mjs — 101 tests, no deps
+npm test                  # node --test tests/*.test.mjs — 105 tests, no deps
 npm run knowledge         # regenerate public/data/knowledge.json from content/
 npm run build             # static site into dist/ (gitignored)
 npm run preview           # serve dist/ at /raka-human-ai-host/ on :12000
@@ -40,7 +42,7 @@ There is no bundler and no runtime dependency. `public/vendor/three/` holds thre
 
 GitHub Pages serves `dist/` from `https://antonocik.github.io/raka-human-ai-host/`. There is no `/api` there, so `transport.js` probes once, gets a 404, and uses the local brain. All asset URLs are relative; do not reintroduce `/css/...`-style paths.
 - `public/js/main.js` — wires everything; `els.root` is the chat panel, `els.log` the message log.
-- `public/js/character.js` — GLB load, bone map, procedural idle, gaze, gestures, lip-sync application, emotes.
+- `public/js/character.js` — builds the robot from primitives (20 bones), procedural idle, gaze, gestures, lip-sync application, emotes.
 - `public/js/lipsync.js` — `buildTimeline()` + `LipSync` spring player. All times are in **seconds**.
 - `public/js/directives.js` — streaming `[[kind:value]]` parser that survives split chunks.
 - `public/js/segmenter.js` — sentence splitter for TTS: decimals, emails, and abbreviations do not end a sentence.
@@ -49,9 +51,9 @@ GitHub Pages serves `dist/` from `https://antonocik.github.io/raka-human-ai-host
 ## Gotchas
 
 - **`public/data/knowledge.json` is generated.** Run `npm run knowledge` after editing `content/`. A test fails when the committed bundle is stale, and the build writes a fresh copy into `dist/`.
-- **Every asset path is relative.** Pages serves the app from a subpath; `/models/raka.glb` would 404. `tests/paths.test.mjs` enforces this.
+- **Every asset path is relative.** Pages serves the app from a subpath; `/js/main.js` would 404. `tests/paths.test.mjs` enforces this.
 - **`shared/` does not exist any more.** Browser-safe code lives in `public/js/core/` so the same file can be served and imported by Node.
-- **Bump the service worker cache name** (`raka-shell-v1`) and add new files to `PRECACHE` whenever the shell changes; `tests/pwa.test.mjs` verifies every listed file exists.
+- **Bump the service worker cache name** (`raka-shell-dev3`) and add new files to `PRECACHE` whenever the shell changes; `tests/pwa.test.mjs` verifies every listed file exists.
 
 - **HTML is never cached.** The import map is inline, so `index.html` is served with a fresh `__CSP_NONCE__` replacement and `cache-control: no-store`. Adding an ETag to HTML would let a 304 pair a cached body with a new nonce and break the page.
 - **Document `tags` belong to the first chunk only.** Repeating the whole tag list on every chunk lets a short unrelated section outrank the chunk that explains the topic.
@@ -65,15 +67,16 @@ GitHub Pages serves `dist/` from `https://antonocik.github.io/raka-human-ai-host
 - The local brain must never invent figures. Any new answer path must either quote a sentence from `content/` or refuse.
 - Directives are emitted by both the local brain and the LLM; `sanitizeDirectives` in `server/brain.mjs` is the single source of truth for the allowed vocabulary.
 - Layout breakpoints: 1100px switches to the mobile sheet layout, 1024px adjusts grids, 640px collapses columns. `stage.js` uses `window.innerWidth < 1100` for the camera preset — keep those two numbers in sync.
-- The character sits at `x = -0.58` world units so he does not collide with the chat panel; the camera targets `(0, 1.0, 0)` so he reads left of centre.
-- `?debug=1` shows a HUD with bones, morphs, mouth opening and peak. Use it before assuming the rig is broken.
+- The character sits at `x = -0.58` world units so it does not collide with the chat panel; the camera targets `(0, 1.0, 0)` so it reads left of centre. `layout()` runs from `build()` and on every resize, so narrow screens centre it.
+- Each camera preset carries `fitHalfWidth`. `setFraming()` backs the camera off until that many world metres fit, because a tall stage (46vw of a 1440x900 window) is too narrow for the robot's arms and crops them at the canvas edge.
+- `?debug=1` shows a HUD with joint count, mouth opening and peak. Use it before assuming the rig is broken.
 - `tokenize()` normalises (suffix + Indonesian prefix) **before** the stopword filter, so "timnya" and "menghubungi" land on "tim" and "hubungi". Reversing that order silently breaks contact/team questions.
-- `MAX_AIM` in `character.js` caps how far a limb may rotate from its rest direction. The Ready Player Me outfit collapses into a flat sheet past ~105°, so keep the clamp when authoring gestures.
-- The avatar's jacket geometry has a flap that reads oddly between the legs. It is baked into `public/models/raka.glb` (not a rig bug); hiding it would require editing the mesh.
-- **The avatar's moustache is hidden in `config.character.hide`.** `hide: ['Wolf3D_Beard']` removes the facial hair without touching the GLB; add node names there before editing meshes by hand.
-- **The avatar's hair colour lives inside the hat texture.** Hair is not its own mesh — it ships in the `Wolf3D_Headwear` asset, so the hat and hair share one node and one base-colour texture (`headwear-cowboy-05-D`). The committed model has those pixels remapped to dark brown; the hat itself is untouched.
-- **`connect-src` must allow `blob:`.** GLTFLoader pulls embedded textures through `fetch(blob:)`; without it the avatar still loads but every material renders as untextured white clay, which is what the site looked like before the header was fixed.
-- **`/models/` is not immutable-cached.** The model changes without a new URL, so the server sends `no-cache` and the worker precaches with `cache: 'reload'`. If a model edit still does not show up, bump `?v=` in `config.character.model`, `index.html`, and `PRECACHE` together.
+- `MAX_AIM` in `character.js` caps how far a limb may rotate from its rest direction, which keeps a hand from swinging through the torso. Author gestures inside that clamp.
+- **Lamps are black bodies with an emissive colour.** The stage key light is bright enough that a lit colour renders white, so `glow`/`pupil`/`accent`/`mouth` use `color: 0x000000` plus `emissive`; brightness is `emissiveIntensity`, never `color`.
+- **`slab()` is the rounded box.** three.js ships no rounded-box geometry, so every shell plate is an `ExtrudeGeometry` with a bevel and `curveSegments: 16`. Lower it and the silhouette shows facets.
+- **Joints are the API.** `this.bones` holds the 20 named nodes; `rotate()` and `aimBone()` address them by name, so keep the names when reshaping the body. `this.parts` holds eyes, pupils, mouth and antenna for animation.
+- **The gaze moves the pupils, not the eyes.** `parts.pupils` is a group inside `parts.eyes`; offsetting it keeps the eye plates fixed in the visor.
+- **`public/vendor/three/` holds only `three.module.js` and `RoomEnvironment.js`.** The robot needs no loader; do not re-add `GLTFLoader` without a model that needs it.
 
 ## Testing notes
 

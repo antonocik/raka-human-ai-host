@@ -67,8 +67,7 @@ const SECURITY_HEADERS = (nonce) => ({
     "style-src 'self'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    // GLTFLoader reads embedded textures through fetch(blob:), so connect-src must allow it.
-    "connect-src 'self' blob:",
+    "connect-src 'self'",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",

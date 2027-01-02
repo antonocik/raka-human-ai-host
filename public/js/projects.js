@@ -32,7 +32,7 @@ export const projects = {
   raka: {
     kicker: 'Karakter 3D',
     title: 'Raka',
-    summary: 'Pemandu yang Anda ajak bicara sekarang. Wajah, suara, dan gerak tubuh.',
+    summary: 'Robot yang Anda ajak bicara sekarang. Mata menyala, suara, dan gerak tubuh.',
     metrics: [
       ['$0', 'biaya per menit'],
       ['<100ms', 'gerak ke ucapan'],

@@ -65,9 +65,9 @@ test('static files are served and traversal is blocked', async () => {
   assert.equal(index.status, 200);
   assert.match(await index.text(), /Sagara Studio/);
 
-  const model = await fetch(`http://127.0.0.1:${port}/models/raka.glb`);
-  assert.equal(model.status, 200);
-  assert.equal(model.headers.get('content-type'), 'model/gltf-binary');
+  const script = await fetch(`http://127.0.0.1:${port}/js/character.js`);
+  assert.equal(script.status, 200);
+  assert.equal(script.headers.get('content-type'), 'text/javascript; charset=utf-8');
 
   const traversal = await fetch(`http://127.0.0.1:${port}/../server/brain.mjs`);
   assert.notEqual(traversal.status, 200);
@@ -113,11 +113,11 @@ test('security headers come with a fresh nonce for the import map', async () => 
   assert.match(csp, new RegExp(`nonce-${nonce.replace(/[+/=]/g, (c) => `\\${c}`)}`));
 });
 
-test('the CSP lets GLTFLoader read the avatar textures', async () => {
+test('the CSP refuses plugins and inline script', async () => {
   const csp = (await fetch(`http://127.0.0.1:${port}/`)).headers.get('content-security-policy');
-  // Embedded textures reach the renderer through fetch(blob:); without blob: here the
-  // avatar loads but every material renders untextured white.
-  assert.match(csp, /connect-src 'self' blob:/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /script-src 'self' 'nonce-/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|\*/);
 });
 
 test('each page load gets its own nonce', async () => {
@@ -143,13 +143,20 @@ test('static assets answer conditional requests with 304', async () => {
   assert.equal(await second.text(), '');
 });
 
-test('the avatar model revalidates instead of being cached forever', async () => {
-  const res = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD' });
+test('app scripts revalidate instead of being cached forever', async () => {
+  const res = await fetch(`http://127.0.0.1:${port}/js/character.js`, { method: 'HEAD' });
   assert.equal(res.headers.get('cache-control'), 'no-cache');
   const etag = res.headers.get('etag');
   assert.ok(etag);
-  const second = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD', headers: { 'if-none-match': etag } });
+  const second = await fetch(`http://127.0.0.1:${port}/js/character.js`, { method: 'HEAD', headers: { 'if-none-match': etag } });
   assert.equal(second.status, 304);
+});
+
+test('vendored three.js stays immutable, the robot ships no model file', async () => {
+  const vendor = await fetch(`http://127.0.0.1:${port}/vendor/three/build/three.module.js`, { method: 'HEAD' });
+  assert.match(vendor.headers.get('cache-control'), /immutable/);
+  const model = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD' });
+  assert.equal(model.status, 404);
 });
 
 test('the HTML page is never cached with a stale nonce', async () => {
@@ -167,9 +174,9 @@ test('the HTML page is never cached with a stale nonce', async () => {
 });
 
 test('HEAD returns headers without a body', async () => {
-  const res = await fetch(`http://127.0.0.1:${port}/models/raka.glb`, { method: 'HEAD' });
+  const res = await fetch(`http://127.0.0.1:${port}/og.jpg`, { method: 'HEAD' });
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get('content-type'), 'model/gltf-binary');
+  assert.equal(res.headers.get('content-type'), 'image/jpeg');
   assert.ok(Number(res.headers.get('content-length')) > 1000);
   assert.equal((await res.arrayBuffer()).byteLength, 0);
 });
