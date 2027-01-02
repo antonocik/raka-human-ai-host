@@ -174,7 +174,7 @@ export class Character {
 
     this.materials = this.createMaterials();
 
-    this.bones.hips = this.joint('Hips', this.model, 0, 0.9, 0);
+    this.bones.hips = this.joint('Hips', this.model, 0, 0.84, 0);
     this.buildTorso();
     this.buildLegs();
     this.buildArms();
@@ -259,16 +259,16 @@ export class Character {
 
       const thigh = this.joint(`${name}UpLeg`, this.bones.hips, sign * 0.085, 0, 0);
       this.bones[`leg${side}`] = thigh;
-      this.mesh(capsule(0.058, 0.26), this.materials.shell, thigh, [0, -0.19, 0]);
-      this.mesh(tube(0.062, 0.05), this.materials.panel, thigh, [0, -0.375, 0]);
+      this.mesh(capsule(0.063, 0.23), this.materials.shell, thigh, [0, -0.17, 0]);
+      this.mesh(tube(0.066, 0.05), this.materials.panel, thigh, [0, -0.345, 0]);
 
-      const shin = this.joint(`${name}Leg`, thigh, 0, -0.38, 0);
+      const shin = this.joint(`${name}Leg`, thigh, 0, -0.35, 0);
       this.bones[`shin${side}`] = shin;
-      this.mesh(capsule(0.05, 0.31), this.materials.shell, shin, [0, -0.205, 0]);
+      this.mesh(capsule(0.054, 0.28), this.materials.shell, shin, [0, -0.185, 0]);
 
-      const foot = this.joint(`${name}Foot`, shin, 0, -0.41, 0);
+      const foot = this.joint(`${name}Foot`, shin, 0, -0.38, 0);
       this.bones[`foot${side}`] = foot;
-      this.mesh(tube(0.054, 0.035), this.materials.chrome, shin, [0, -0.395, 0]);
+      this.mesh(tube(0.058, 0.035), this.materials.chrome, shin, [0, -0.365, 0]);
       this.mesh(slab(0.14, 0.11, 0.26, 0.04), this.materials.shell, foot, [0, -0.055, 0.045]);
       this.mesh(slab(0.105, 0.04, 0.06, 0.015), this.materials.panel, foot, [0, -0.075, 0.16]);
     }
