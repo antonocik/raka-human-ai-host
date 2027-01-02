@@ -115,6 +115,21 @@ export class Stage {
     this.camera.lookAt(this.cameraTarget);
   }
 
+  /**
+   * World x-range on the character's plane that the chat dock leaves free. The dock is
+   * fixed over the canvas, so the robot has to live left of its edge or it gets cut in half.
+   */
+  freeBand() {
+    const rect = this.canvas.getBoundingClientRect();
+    const dock = document.querySelector('.chat');
+    const tan = Math.tan((this.camera.fov * Math.PI) / 360);
+    const halfWidth = tan * this.cameraTarget.distanceTo(this.baseCameraPos) * this.camera.aspect;
+    const left = this.cameraTarget.x - halfWidth;
+    const edge = dock ? dock.getBoundingClientRect().left : rect.right;
+    const free = Math.min(1, Math.max(0, (edge - rect.left) / Math.max(rect.width, 1)));
+    return { left, right: left + 2 * halfWidth * free };
+  }
+
   resize() {
     const width = this.canvas.clientWidth || window.innerWidth;
     const height = this.canvas.clientHeight || window.innerHeight;

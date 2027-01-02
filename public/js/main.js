@@ -159,7 +159,7 @@ async function boot() {
     stage = new Stage(els.canvas, config.stage);
     stage.start();
     character = new Character(stage, config.character);
-    stage.onResize = () => character.layout(stage.narrow);
+    stage.onResize = () => character.layout(stage.narrow ? null : stage.freeBand());
     ui.character = character;
     setProgress(0.08, 'merakit robot…');
     await character.load((ratio) => setProgress(0.08 + ratio * 0.88, `merakit robot… ${Math.round(ratio * 100)}%`));

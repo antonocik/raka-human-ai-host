@@ -20,7 +20,7 @@
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: "Iowan Old Style", "Palatino Linotype", "Palatino", "Book Antiqua", Georgia, ui-serif, serif;
   --pad: clamp(20px, 5vw, 76px);
-  --chat-w: min(400px, 34vw);
+  --chat-w: min(400px, 30vw);
   --chat-h: min(430px, 50vh);
 }
 
@@ -826,7 +826,6 @@ main {
 
 @media (max-width: 1280px) {
   main { width: 62%; }
-  :root { --chat-w: 360px; }
 }
 
 @media (max-width: 1024px) {
