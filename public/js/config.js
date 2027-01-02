@@ -26,11 +26,11 @@ export const config = {
   },
 
   stage: {
-    // `fitHalfWidth` is the world half-width the stage must show, so a tall window
-    // backs the camera off instead of cropping the robot's arms.
-    camera: { fov: 30, position: [0, 1.12, 4.15], target: [0, 1.0, 0], fitHalfWidth: 0.98 },
+    // `fitHalf*` are the world half-extents the stage must show, so a tall window backs
+    // the camera off instead of cropping the arms, and a short one stops dwarfing him.
+    camera: { fov: 30, position: [0, 1.12, 4.15], target: [0, 1.0, 0], fitHalfWidth: 0.98, fitHalfHeight: 1.4 },
     // Portrait framing for narrow screens.
-    cameraMobile: { fov: 32, position: [0, 1.12, 4.0], target: [0, 1.0, 0], fitHalfWidth: 0.7 },
+    cameraMobile: { fov: 32, position: [0, 1.12, 4.0], target: [0, 1.0, 0], fitHalfWidth: 0.7, fitHalfHeight: 1.25 },
     exposure: 1.12,
     shadows: true,
   },
