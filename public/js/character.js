@@ -290,16 +290,16 @@ export class Character {
 
       const arm = this.joint(`${name}Arm`, shoulder, sign * 0.075, -0.02, 0);
       this.bones[`arm${side}`] = arm;
-      this.mesh(capsule(0.048, 0.2), this.materials.shell, arm, [0, -0.14, 0]);
-      this.mesh(tube(0.05, 0.018), this.materials.accent, arm, [0, -0.06, 0]);
-      this.mesh(tube(0.052, 0.04), this.materials.chrome, arm, [0, -0.285, 0]);
+      this.mesh(capsule(0.048, 0.14), this.materials.shell, arm, [0, -0.105, 0]);
+      this.mesh(tube(0.05, 0.018), this.materials.accent, arm, [0, -0.05, 0]);
+      this.mesh(tube(0.052, 0.04), this.materials.chrome, arm, [0, -0.22, 0]);
 
-      const forearm = this.joint(`${name}ForeArm`, arm, 0, -0.29, 0);
+      const forearm = this.joint(`${name}ForeArm`, arm, 0, -0.22, 0);
       this.bones[`foreArm${side}`] = forearm;
-      this.mesh(capsule(0.043, 0.17), this.materials.shell, forearm, [0, -0.128, 0]);
-      this.mesh(tube(0.047, 0.03), this.materials.chrome, forearm, [0, -0.252, 0]);
+      this.mesh(capsule(0.043, 0.11), this.materials.shell, forearm, [0, -0.095, 0]);
+      this.mesh(tube(0.047, 0.03), this.materials.chrome, forearm, [0, -0.195, 0]);
 
-      const hand = this.joint(`${name}Hand`, forearm, 0, -0.265, 0);
+      const hand = this.joint(`${name}Hand`, forearm, 0, -0.2, 0);
       this.bones[`hand${side}`] = hand;
       this.mesh(slab(0.088, 0.085, 0.062, 0.026), this.materials.panel, hand, [0, -0.045, 0]);
       this.mesh(slab(0.07, 0.05, 0.05, 0.016), this.materials.panel, hand, [0, -0.108, 0.004]);
@@ -405,10 +405,15 @@ export class Character {
    */
   layout(band) {
     const { position } = this.config;
-    const room = band ? (band.right - band.left) * 0.88 : 0;
-    const scale = band ? Math.min(1, Math.max(0.6, room / (this.halfWidth * 2 * this.baseScale))) : 1;
+    const span = band ? band.right - band.left : 0;
+    const width = this.halfWidth * 2 * this.baseScale;
+    const scale = band ? Math.min(1, Math.max(0.7, (span * 0.92) / width)) : 1;
+    const drawn = width * scale;
+    // The stage paints over the dock, so a floor-sized robot may spill past the dock's edge;
+    // keep that overrun on the dock's side instead of pushing him off the canvas.
+    const x = band ? band.left + drawn / 2 + Math.max(0, span - drawn) / 2 : 0;
     this.model.scale.setScalar(this.baseScale * scale);
-    this.root.position.set(band ? (band.left + band.right) / 2 : 0, position.y, position.z);
+    this.root.position.set(x, position.y, position.z);
     this.root.rotation.y = band ? (this.config.rotationY ?? 0) : 0;
   }
 
