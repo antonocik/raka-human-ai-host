@@ -138,7 +138,9 @@ a { color: inherit; }
   right: 0;
   width: 46vw;
   height: 100vh;
-  z-index: 5;
+  /* Above the chat dock (30): the robot is the foreground, so he is never cut in half by
+     it. The wrapper ignores pointer events, so the dock stays clickable underneath. */
+  z-index: 31;
   pointer-events: none;
 }
 
