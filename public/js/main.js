@@ -197,8 +197,10 @@ async function boot() {
     if (!voice.supported) ui.setVoiceState(false, false);
   }, 620);
 
-  els.canvas.addEventListener('click', () => {
+  document.addEventListener('click', (event) => {
     if (!character) return;
+    if (event.target.closest?.('a, button, input, textarea, .chat')) return;
+    if (!character.pick(event.clientX, event.clientY)) return;
     character.playGesture('shrug');
     character.setEmote('surprised');
     const lines = ['Aduh.', 'Saya di sini, bukan patung.', 'Halo? Saya bisa bicara, lho.', 'Kalau ingin tahu sesuatu, tanya saja.'];

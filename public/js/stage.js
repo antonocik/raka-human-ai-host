@@ -86,7 +86,7 @@ export class Stage {
 
   buildGround() {
     const geometry = new THREE.PlaneGeometry(9, 9);
-    const material = new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.42 });
+    const material = new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.34 });
     this.ground = new THREE.Mesh(geometry, material);
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
