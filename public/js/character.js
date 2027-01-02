@@ -169,18 +169,22 @@ export class Character {
 
   build() {
     this.model = new THREE.Group();
-    this.model.scale.setScalar((this.config.height ?? 1.8) / 1.8);
+    this.baseScale = (this.config.height ?? 1.8) / 1.8;
+    this.model.scale.setScalar(this.baseScale);
     this.root.add(this.model);
 
     this.materials = this.createMaterials();
 
-    this.bones.hips = this.joint('Hips', this.model, 0, 0.9, 0);
+    this.bones.hips = this.joint('Hips', this.model, 0, 0.46, 0);
     this.buildTorso();
     this.buildLegs();
     this.buildArms();
     this.buildHead();
+    this.model.updateWorldMatrix(true, true);
+    const bounds = new THREE.Box3().setFromObject(this.model);
+    this.halfWidth = (bounds.max.x - bounds.min.x) / 2 / this.baseScale;
 
-    this.layout(this.stage.narrow);
+    this.layout(this.stage.narrow ? null : this.stage.freeBand());
 
     this.bindRig();
   }
@@ -259,18 +263,18 @@ export class Character {
 
       const thigh = this.joint(`${name}UpLeg`, this.bones.hips, sign * 0.085, 0, 0);
       this.bones[`leg${side}`] = thigh;
-      this.mesh(capsule(0.058, 0.26), this.materials.shell, thigh, [0, -0.19, 0]);
-      this.mesh(tube(0.062, 0.05), this.materials.panel, thigh, [0, -0.375, 0]);
+      this.mesh(capsule(0.062, 0.046), this.materials.shell, thigh, [0, -0.085, 0]);
+      this.mesh(tube(0.066, 0.05), this.materials.panel, thigh, [0, -0.17, 0]);
 
-      const shin = this.joint(`${name}Leg`, thigh, 0, -0.38, 0);
+      const shin = this.joint(`${name}Leg`, thigh, 0, -0.17, 0);
       this.bones[`shin${side}`] = shin;
-      this.mesh(capsule(0.05, 0.31), this.materials.shell, shin, [0, -0.205, 0]);
+      this.mesh(capsule(0.052, 0.081), this.materials.shell, shin, [0, -0.09, 0]);
 
-      const foot = this.joint(`${name}Foot`, shin, 0, -0.41, 0);
+      const foot = this.joint(`${name}Foot`, shin, 0, -0.185, 0);
       this.bones[`foot${side}`] = foot;
-      this.mesh(tube(0.054, 0.035), this.materials.chrome, shin, [0, -0.395, 0]);
-      this.mesh(slab(0.14, 0.11, 0.26, 0.04), this.materials.shell, foot, [0, -0.055, 0.045]);
-      this.mesh(slab(0.105, 0.04, 0.06, 0.015), this.materials.panel, foot, [0, -0.075, 0.16]);
+      this.mesh(tube(0.056, 0.035), this.materials.chrome, shin, [0, -0.185, 0]);
+      this.mesh(slab(0.145, 0.105, 0.26, 0.04), this.materials.shell, foot, [0, -0.0525, 0.045]);
+      this.mesh(slab(0.108, 0.04, 0.06, 0.015), this.materials.panel, foot, [0, -0.072, 0.16]);
     }
   }
 
@@ -279,12 +283,12 @@ export class Character {
       const sign = side === 'L' ? 1 : -1;
       const name = side === 'L' ? 'Left' : 'Right';
 
-      const shoulder = this.joint(`${name}Shoulder`, this.bones.spine2, sign * 0.17, 0.04, 0);
+      const shoulder = this.joint(`${name}Shoulder`, this.bones.spine2, sign * 0.16, 0.04, 0);
       this.bones[`shoulder${side}`] = shoulder;
       this.mesh(slab(0.135, 0.115, 0.18, 0.05), this.materials.shell, shoulder, [sign * 0.045, 0.005, 0]);
       this.mesh(tube(0.05, 0.035), this.materials.chrome, shoulder, [sign * 0.09, -0.045, 0], [0, 0, Math.PI / 2]);
 
-      const arm = this.joint(`${name}Arm`, shoulder, sign * 0.1, -0.02, 0);
+      const arm = this.joint(`${name}Arm`, shoulder, sign * 0.075, -0.02, 0);
       this.bones[`arm${side}`] = arm;
       this.mesh(capsule(0.048, 0.2), this.materials.shell, arm, [0, -0.14, 0]);
       this.mesh(tube(0.05, 0.018), this.materials.accent, arm, [0, -0.06, 0]);
@@ -395,11 +399,17 @@ export class Character {
     bone.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * D2R, y * D2R, z * D2R, 'YXZ')));
   }
 
-  /** Desktop keeps the robot clear of the chat dock; on narrow screens it stands centred. */
-  layout(narrow) {
+  /**
+   * Desktop centres the robot in the band left of the chat dock, shrinking him when that
+   * band is narrower than his shoulders; narrow screens centre him in the whole stage.
+   */
+  layout(band) {
     const { position } = this.config;
-    this.root.position.set(narrow ? 0 : position.x, position.y, position.z);
-    this.root.rotation.y = narrow ? 0 : (this.config.rotationY ?? 0);
+    const room = band ? (band.right - band.left) * 0.88 : 0;
+    const scale = band ? Math.min(1, Math.max(0.6, room / (this.halfWidth * 2 * this.baseScale))) : 1;
+    this.model.scale.setScalar(this.baseScale * scale);
+    this.root.position.set(band ? (band.left + band.right) / 2 : 0, position.y, position.z);
+    this.root.rotation.y = band ? (this.config.rotationY ?? 0) : 0;
   }
 
   setEmote(name) {
