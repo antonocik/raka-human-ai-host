@@ -393,6 +393,21 @@ export class Character {
   }
 
   /** Local-space Euler nudge (degrees), used for spine, head and hands. */
+  /** True when a viewport point lands on the robot's own geometry. */
+  pick(clientX, clientY) {
+    const rect = this.stage.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    this.pickRay ??= new THREE.Raycaster();
+    this.pickRay.setFromCamera(
+      new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
+      ),
+      this.stage.camera,
+    );
+    return this.pickRay.intersectObject(this.model, true).length > 0;
+  }
+
   rotate(key, x, y, z) {
     const bone = this.bones[key];
     if (!bone || (!x && !y && !z)) return;

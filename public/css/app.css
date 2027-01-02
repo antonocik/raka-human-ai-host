@@ -144,12 +144,13 @@ a { color: inherit; }
   pointer-events: none;
 }
 
+/* The canvas sits above the chat dock, so it must not swallow clicks meant for it; the
+   robot's own hit test in main.js uses a window listener instead. */
 #stage {
   width: 100%;
   height: 100%;
   display: block;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
   touch-action: pan-y;
 }
 
@@ -173,7 +174,9 @@ main {
   z-index: 10;
   max-width: 1220px;
   padding: 0 var(--pad);
-  width: 58%;
+  /* The stage is a fixed 46vw column on the right, so the copy may only take the rest:
+     at 58% the two overlap by 4vw and the robot disappears behind the cards. */
+  width: min(58%, 54vw);
 }
 
 .section {
@@ -827,7 +830,10 @@ main {
 /* ------------------------------------------------------------- responsive */
 
 @media (max-width: 1280px) {
-  main { width: 62%; }
+  main { width: min(62%, 54vw); }
+  /* The stage eats the right half of the viewport here, so four columns would wrap into
+     two-word lines. */
+  .grid--4, .steps { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 1024px) {
